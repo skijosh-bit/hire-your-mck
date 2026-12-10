@@ -79,6 +79,38 @@ A number is only as good as the line it was copied from. These rules make the so
 - **V-06 Two sources for the numbers the reader takes away.** In `deck_deep`, title and exec summary numbers get a second, independent source in `corroboration` (another publisher that does not cite the first). If the values differ by more than 2%, a note says which one is used and why. QA: fail when the second source is missing from sources, is the same source, or its value is not in its excerpt; warn on a dependent second source, a difference without a note, and (deck_deep) key numbers with one source.
 - **Grades** (source workbook, column Grade): **A** T1/T2, re-checked, key numbers corroborated · **B** excerpt matches, not yet re-checked or one source · **C** T3, not found or unreachable on re-check, or sources disagree without a note; C numbers get a footnote on the slide · **E** our estimate (B-08).
 
+## Q · How the evidence was searched for
+
+V-01 to V-06 prove a number is real. They cannot show that the search behind it was fair: an agent that guesses the answer and searches for it gets real pages that agree, so every citation checks out while the sample is rigged (Dan Shapiro, "search smuggling", 2026). These rules check the queries. How to follow them: `research-hygiene.md`.
+
+- **Q-01 Every search is on the record.** `research.log` holds every search and page fetched, logged by the plugin hook (`searchlog.py`) or by hand, including searches whose results were not used. QA: fail in `deck_deep` (warn in other modes) when a deck with web sources has no log and no `unlogged_reason`; warn when `unlogged_reason` is set but a log file exists, or when a web source appears in no logged search, fetch or result; fail on a search without a query or naming unknown data points or frames.
+- **Q-02 No guessed values in a query.** A price, percentage, multiple or count typed into the search box filters the results toward it. QA: fail when a query contains the value of a data point in the deck; warn on any other figure in a query (a code or population band that is not a guess goes in `figure_ok`) and on a bare number equal to a deck value.
+- **Q-03 No guessed conclusions in a query.** Search for what would measure the claim, either way. QA: warn when a query or a frame's question shares a four-word run that carries a claim (is, drives, lags, better…) with a title, the governing thought, an exec item or a hypothesis, or uses a leading phrase ("evidence that", "why … is declining").
+- **Q-04 The same frame for every unit compared.** Markets, segments or competitors compared on one exhibit come from the same search templates, each run once per unit. QA: warn on a template not run for a unit, and on a framed search that matches no template.
+- **Q-05 The frame comes before the data.** Each research frame (neutral question, population, units, templates) is written before its first search. QA: warn when `fixed_at` is after the frame's first search and (`deck_deep` with a log) when a kept leaf has no frame; fail on a workplan naming an unknown frame.
+- **Q-06 Corroborate without the value.** A second source (V-06) is found by searching for the measure, not the number. QA: fail when the search in `corroboration.search_id` contains the value or names an unknown search; warn (`deck_deep` with a log) when a corroboration does not say which search found it.
+
+## K · Intake and the front end
+
+The user knows the question, what they already believe and what data they hold; a consulting team gets that first and then works the issues before the tree. How to run it: `intake.md`, and Steps 0–4b of `deep-deck.md`.
+
+- **K-01 The user's key questions come first.** A primary question and 2–5 secondary questions, in the user's words where they gave them (`intake.key_questions`). QA: fail in `deck_deep` (warn in `deck_detailed`) when missing, unless `intake.declined` says the user chose not to; warn in `deck_deep` on fewer than 2 secondary questions.
+- **K-02 The user's hypotheses are tested, never the only ones.** Every hypothesis the user brings is recorded with `origin: "user"` and tested beside at least one rival from the skill or a framework, and each ends with a verdict. QA: warn when rivals are fewer than the user's hypotheses, when a filled deck leaves a user hypothesis without a verdict, or (`deck_deep`) when one sits in no tree node without a note; fail on an unknown node.
+- **K-03 Every data source the user has or could get is on the table.** `intake.data_inventory` lists systems, exports, accounts, documents, people and what could be obtained, each with a status. QA: fail in `deck_deep` (warn in `deck_detailed`) when missing; warn when it lists only public sources, or a source that can be had has no owner or how; fail on a workplan naming an unknown entry.
+- **K-04 Frameworks are considered before the tree.** `frameworks_scan` records at least three frameworks from `frameworks.md`, whether each applies and why. QA (`deck_deep`): warn when missing, under three, or none applied; fail on unknown nodes.
+- **K-05 Issues are identified and analysed before the problem is defined.** `issues` lists every issue raised, classed (symptom, cause, question, constraint, opportunity), with where it went in the tree or why it was left out. QA (`deck_deep`): warn when missing, on a kept issue in no node, on a merged or out-of-scope issue without a reason; fail on unknown nodes.
+- **K-06 Gaps become a project questionnaire.** Data the inventory can still get, how each key number is produced, and which way cause runs become questions to a role (`questionnaire`). QA (`deck_deep`): warn when an obtainable inventory entry has no question; fail on unknown ids.
+- **K-07 The client's colours, readable.** `meta.brand` sets the deck's primary and accent colours from the client's brand; the renderer darkens a colour below 4.5:1 (text) or 3:1 (highlights) on white. QA: warn when it had to, so the deck is checked for still looking like the client.
+
+## LP · The research loop
+
+Hypotheses are tested round after round, with a partner reviewing each round, and the story is written only when the answer stops moving. How to run it: `loop.md` and `partner.md`.
+
+- **LP-01 The loop is on the record.** A full or deep deck records every round in `iterations` (`n` 1, 2, 3 …). QA: fail in `deck_deep` (warn in `deck_detailed`) when a filled deck has no rounds and no `loop.unrecorded_reason` (compiled decks are exempt); fail on rounds out of order.
+- **LP-02 Every round has a partner review.** `partner` carries `go` and the `must` items; a deep deck's partner is a panel of two. QA: fail when the partner says go with a must item open; warn when a deep deck's round has fewer than two reviewers.
+- **LP-03 The loop ends on a rule.** `loop.stop_reason` is `converged` (no verdict changed in the last round, the partner said go, no must item open), `budget` or `user`. QA: fail when the reason is missing on a filled deck, or says converged when the last round still changed verdicts or left must items open; warn when the budget is overrun without `extended_by`, and when the loop stopped with must items open (the deck must say what is not yet established).
+- **LP-04 Every hypothesis ends with a verdict.** `confirmed`, `revised`, `refuted` or `inconclusive`, with `confidence` and `would_change`. QA: fail on rounds naming unknown nodes; warn on a leaf without a verdict after the loop.
+
 ## D · Deep decks (`deck_deep`)
 
 A 30–60 slide deck is built with the seven-step process (Conn & McLean, *Bulletproof Problem Solving*) and laid out with the grammar of long public decks.

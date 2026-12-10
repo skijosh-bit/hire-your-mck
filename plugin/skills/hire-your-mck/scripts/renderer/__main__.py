@@ -19,7 +19,7 @@ def main(argv=None):
     os.makedirs(args.out, exist_ok=True)
     base = os.path.splitext(os.path.basename(args.spec))[0]
     deck = pptx_render.render(spec, os.path.join(args.out, base + ".pptx"), args.theme, args.font_pair)
-    tok = tokens.resolve(deck["theme"])
+    tok = tokens.resolve(deck["theme"], brand=(spec.get("meta") or {}).get("brand"))
     book = xlsx_render.render(spec, os.path.join(args.out, base + "-sources.xlsx"), tok["primary"])
     print(f"{deck['path']}  ({deck['slides']} slides, theme {deck['theme']}, fonts {deck['font_pair']})")
     print(f"{book['path']}  ({book['sheets']} sheets)")

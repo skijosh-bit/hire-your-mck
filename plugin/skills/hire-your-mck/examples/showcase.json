@@ -1148,5 +1148,45 @@
         ]
       }
     ]
+  },
+  "intake": {
+    "key_questions": {
+      "primary": "How can Example Freight close its margin gap and win the mid-market?",
+      "secondary": [
+        "Which levers close the $40M margin gap?",
+        "Is mid-market volume still outgrowing the market, and where?",
+        "What must change to win?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Example Freight account P&L (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Example Freight mid-market plan (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i3",
+        "name": "Public statistics and reports found on the web",
+        "kind": "public",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "research": {
+    "unlogged_reason": "Example built before search logging (hire-your-mck 1.4.0); its web searches were not recorded"
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
   }
 }

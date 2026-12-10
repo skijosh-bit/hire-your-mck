@@ -123,6 +123,9 @@ def render(spec_dict, out_path, primary="0B1F33"):
         calc_ws = wb["Calculations"]
         wb._sheets.remove(calc_ws)
         wb._sheets.append(calc_ws)
+    _intake_sheet(wb, spec_dict, primary)
+    _iterations_sheet(wb, spec_dict, primary)
+    _searches_sheet(wb, spec_dict, primary)
     src = wb.create_sheet("Sources")
     src.append(["Id", "Name", "Type", "Tier", "Publisher", "URL", "Published", "Accessed", "Primary source (T3)", "Why still current"])
     for col in range(1, 11):
@@ -136,6 +139,118 @@ def render(spec_dict, out_path, primary="0B1F33"):
         src.column_dimensions[col].width = w
     wb.save(out_path)
     return {"path": out_path, "sheets": len(wb.sheetnames)}
+
+
+def _block(ws, title, header, rows, primary, widths=None):
+    """A titled table on a sheet: bold title, coloured header row, wrapped rows, one blank row after."""
+    ws.append([title])
+    ws.cell(row=ws.max_row, column=1).font = Font(bold=True, size=12)
+    ws.append(header)
+    for col in range(1, len(header) + 1):
+        c = ws.cell(row=ws.max_row, column=col)
+        c.font = Font(bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor=primary)
+        c.alignment = Alignment(vertical="center", wrap_text=True)
+    for r in rows:
+        ws.append(["; ".join(map(str, x)) if isinstance(x, list) else x for x in r])
+        for col in range(1, len(header) + 1):
+            ws.cell(row=ws.max_row, column=col).alignment = Alignment(vertical="top", wrap_text=True)
+    if not rows:
+        ws.append(["(none recorded)"])
+        ws.cell(row=ws.max_row, column=1).font = Font(italic=True, color="6A7682")
+    ws.append([])
+    for i, w in enumerate(widths or [], start=1):
+        ws.column_dimensions[get_column_letter(i)].width = max(ws.column_dimensions[get_column_letter(i)].width or 0, w)
+
+
+def _intake_sheet(wb, spec, primary):
+    """Intake (K-01–K-03, K-06): the questions, the hypotheses with who proposed them and their verdicts, the data."""
+    it = spec.get("intake") or {}
+    if not it and not spec.get("questionnaire"):
+        return
+    ws = wb.create_sheet("Intake")
+    tree = {n["id"]: n for n in spec.get("issue_tree") or []}
+    kq = it.get("key_questions") or {}
+    rows = ([["Primary", kq.get("primary"), kq.get("origin")]] if kq.get("primary") else []) + \
+           [["Secondary", q, kq.get("origin")] for q in kq.get("secondary") or []]
+    _block(ws, "Key questions", ["Level", "Question", "Written by"], rows, primary, [14, 90, 14])
+    rows = []
+    for h in it.get("hypotheses") or []:
+        node = tree.get(h.get("node_id")) or {}
+        fd = node.get("finding") or {}
+        rows.append([h["id"], h["text"], h["origin"], node.get("code") or h.get("node_id"),
+                     h.get("verdict") or fd.get("verdict"), h.get("note") or fd.get("note")])
+    _block(ws, "Hypotheses (the user's and the rivals added to test them)", ["Id", "Hypothesis", "Proposed by", "Tree node", "Verdict", "Note"],
+           rows, primary, [14, 90, 14, 10, 12, 50])
+    rows = [[x["id"], x["name"], x.get("kind"), x["status"], x.get("owner"), x.get("how"), x.get("covers"), x.get("used"), x.get("note")]
+            for x in it.get("data_inventory") or []]
+    _block(ws, "Data inventory", ["Id", "Source", "Kind", "Status", "Owner", "How and when", "Covers", "Used", "Note"],
+           rows, primary, [14, 90, 14, 10, 12, 50, 30, 8, 40])
+    rows = [[q["id"], q["to"], q["question"], q.get("purpose"), q.get("status"), q.get("answer")] for q in spec.get("questionnaire") or []]
+    _block(ws, "Project questionnaire", ["Id", "To", "Question", "What it settles", "Status", "Answer"], rows, primary)
+    if it.get("declined"):
+        ws.append(["Declined at intake:", it["declined"]])
+
+
+def _iterations_sheet(wb, spec, primary):
+    """Iterations (LP-01–LP-04): how the answer moved round by round, what the partner demanded, where each hypothesis ended."""
+    its, lp = spec.get("iterations") or [], spec.get("loop") or {}
+    if not its and not lp:
+        return
+    ws = wb.create_sheet("Iterations")
+    ws.append(["How the answer moved: each round of the research loop, the partner's review, and the verdict on every hypothesis."])
+    ws.cell(row=1, column=1).font = Font(italic=True, color="6A7682")
+    ws.append([])
+    if lp.get("unrecorded_reason"):
+        ws.append(["Rounds not recorded:", lp["unrecorded_reason"]])
+        ws.append([])
+    ws.append(["Budget", lp.get("budget"), "Extended by", lp.get("extended_by"), "Stopped because", lp.get("stop_reason")])
+    ws.append([])
+    rows = []
+    for it in its:
+        pr = it.get("partner") or {}
+        oda = it.get("one_day_answer") or {}
+        rows.append([it["n"], it.get("worked"), it.get("searches"),
+                     "; ".join(f"{v['node_id']}: {v.get('from', '?')} → {v['to']}" + (f" ({v['why']})" if v.get("why") else "")
+                               for v in it.get("verdict_changes") or []) or "no change",
+                     "go" if pr.get("go") else "not yet",
+                     "; ".join(f"{m['item']} [{m.get('status', 'open')}]" for m in pr.get("must") or []),
+                     pr.get("notes"), it.get("refinements"), oda.get("resolution"), it.get("user")])
+    _block(ws, "Rounds", ["Round", "Hypotheses worked", "Searches", "Verdict changes", "Partner", "Must fix", "Partner notes",
+                          "Refinements", "One-day answer (resolution)", "User"], rows, primary, [8, 22, 10, 60, 10, 60, 50, 40, 60, 14])
+    tree = spec.get("issue_tree") or []
+    parents = {n.get("parent") for n in tree}
+    rows = [[n.get("code") or n["id"], n["hypothesis"], n.get("origin"), (n.get("finding") or {}).get("verdict"),
+             (n.get("finding") or {}).get("confidence"), (n.get("finding") or {}).get("round"),
+             (n.get("finding") or {}).get("note"), (n.get("finding") or {}).get("would_change")]
+            for n in tree if n["id"] not in parents and not n.get("cut_reason")]
+    _block(ws, "Where each hypothesis ended", ["Code", "Hypothesis", "Proposed by", "Verdict", "Confidence", "Round", "Evidence", "Would change it"],
+           rows, primary)
+
+
+def _searches_sheet(wb, spec, primary):
+    """Searches (Q-01–Q-06): the frames fixed before the data, then every query and page, used or not."""
+    rs = spec.get("research") or {}
+    if not rs:
+        return
+    ws = wb.create_sheet("Searches")
+    ws.append(["Every search and page behind this deck, including those whose results were not used. "
+               "Check what was typed, not only what was cited."])
+    ws.cell(row=1, column=1).font = Font(italic=True, color="6A7682")
+    ws.append([])
+    if rs.get("unlogged_reason"):
+        ws.append(["Searches not logged:", rs["unlogged_reason"]])
+        ws.append([])
+    rows = [[f["id"], f["question"], f.get("population"), f.get("units"), f.get("templates"), f.get("fixed_at")]
+            for f in rs.get("frames") or []]
+    _block(ws, "Research frames (written before any data was pulled)",
+           ["Frame", "Neutral question", "Population", "Units", "Search templates", "Fixed at"], rows, primary, [10, 60, 40, 24, 50, 20])
+    rows = [[e["id"], e.get("at"), e["tool"], e.get("query") or e.get("url"), e.get("by"), e.get("frame_id"), e.get("unit"),
+             e.get("purpose"), e.get("data_points") or "not used", e.get("figure_ok") or e.get("note")]
+            for e in rs.get("log") or []]
+    _block(ws, f"Search log ({len(rs.get('log') or [])} entries)",
+           ["Id", "When", "Tool", "Query or page", "By", "Frame", "Unit", "Purpose", "Data points it supplied", "Note"],
+           rows, primary, [10, 60, 10, 70, 14, 10, 14, 12, 26, 40])
 
 
 def _checks(spec, d, why):

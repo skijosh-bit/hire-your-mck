@@ -23,10 +23,109 @@ The spec is one JSON file (schema: `scripts/storyline.schema.json`, JSON Schema 
 - `next_steps[]`: `{action, owner, timing}`, 3–5 items. Shown on the end page.
 - `meta.theme`: `navy` (default), `crimson`, `forest`, `mono`, `vivid`, `slate`, `terracotta`. `meta.font_pair` overrides the theme's fonts (`georgia-arial` default, `aptos-serif-aptos`, `arial`, `calibri`, `aptos`).
 - Never put a firm's name in `company_name`; use the user's company.
+- `meta.brand` (K-07): the client's colours, `{"name": "...", "primary": "#5B2A86", "accent": "#C8102E", "source": "brand guide p. 4"}`. Primary colours titles and dark fills, accent the highlights and big numbers; other bars and the sidebar become tints of the primary. The renderer darkens a colour that would not read on white and `check.py` warns when it did.
+
+### Intake (`deck_detailed`, `deck_deep`)
+
+`intake` records Checkpoint 1 (`intake.md`). Not rendered on slides; the workbook lists it on the Intake sheet.
+
+```json
+"intake": {
+  "key_questions": {"primary": "Why have our gyms in the new regions grown more slowly than our first region, and how do we fix it?",
+                    "secondary": ["Is demand in the new regions smaller?", "Do we convert it as well?", "Do members stay as long?"],
+                    "origin": "both"},
+  "hypotheses": [
+    {"id": "h1", "text": "The new regions lag because we spend less on advertising there", "origin": "user", "node_id": "n2a"},
+    {"id": "h2", "text": "The new regions lag because fewer people searching nearby find our gyms", "origin": "skill", "node_id": "n2b"}
+  ],
+  "data_inventory": [
+    {"id": "i1", "name": "Membership system export", "kind": "export", "status": "have", "covers": ["n3a", "n4a"]},
+    {"id": "i2", "name": "Lead list from the ad platform", "kind": "account", "status": "can_get", "owner": "Marketing lead",
+     "how": "Export from the ads console, last 12 months", "covers": ["n3b"]}
+  ]
+}
+```
+
+- `key_questions.origin`: `user`, `skill` (drafts accepted) or `both`. A user who declines writes nothing; record `"declined": "<what they said>"`.
+- `hypotheses[].origin`: `user`, `skill` or `framework`. Rivals are at least as many as the user's (K-02). In a deep deck `node_id` points at the tree node whose `finding` is the verdict; in other decks set `verdict` here (`confirmed`, `revised`, `refuted`, `untested` with a `note`).
+- `data_inventory[]`: `kind` (`system`, `export`, `account`, `api`, `document`, `people`, `public`, `purchase`, `survey`, `other`), `status` (`have`, `can_get`, `cannot`, `unknown`), `owner` (a role) and `how` for anything not yet in hand, `covers` (topics or node ids), `used`.
+
+### Research log and frames (Q-01–Q-06)
+
+`research` records how the evidence was searched for (`research-hygiene.md`). Not rendered on slides; the workbook lists it on the Searches sheet.
+
+```json
+"research": {
+  "frames": [
+    {"id": "f1", "question": "How many searches for a gym does each metro see a month?",
+     "population": "Monthly search volumes for the same three terms in each metro", "units": ["Columbus", "Raleigh"],
+     "templates": ["gym {unit}", "fitness center {unit}", "personal trainer {unit}"], "fixed_at": "2026-12-10T09:30:00Z",
+     "node_ids": ["n2a"]}
+  ],
+  "log": [
+    {"id": "q1", "tool": "search", "query": "gym raleigh", "at": "2026-12-10T09:41:02Z", "by": "session",
+     "frame_id": "f1", "unit": "Raleigh", "purpose": "find", "data_points": ["d2-1"]},
+    {"id": "q2", "tool": "fetch", "url": "https://www.census.gov/...", "at": "2026-12-10T09:44:10Z", "purpose": "find"}
+  ]
+}
+```
+
+- `searchlog.py import spec.json --write` fills `log` from the hook's file (ids, `at`, `tool`, `query` or `url`, `results`, `by`); you add `frame_id`, `unit`, `purpose` (`find`, `corroborate`, `verify`, `explore`) and the `data_points` its results supplied. Searches that supplied nothing stay.
+- `figure_ok`: on a search whose figure is not a guessed answer (a product code, a form number, a size band that defines the population), say why; Q-02 then passes it.
+- `unlogged_reason`: only when no tool could log the searches, or for a deck built before logging existed. Never copy it from an example.
+- `corroboration[].search_id` names the search that found a second source (Q-06).
+
+### Research loop (`deck_detailed`, `deck_deep`; LP-01–LP-04)
+
+`loop` and `iterations` record the research loop (`loop.md`): one entry per round, the partner's review in each (`partner.md`). Not rendered on slides; the workbook lists them on the Iterations sheet.
+
+```json
+"loop": {"budget": 3, "stop_reason": "converged"},
+"iterations": [
+  {"n": 1, "worked": ["n1", "n2", "n3"], "searches": 14,
+   "verdict_changes": [{"node_id": "n2", "from": "open", "to": "refuted", "why": "renewal rates held flat after the price change"}],
+   "partner": {"go": false, "reviewers": ["evidence", "decision"],
+               "must": [{"item": "Test the rival: the onboarding change, not the price", "status": "done", "note": "added as n4"}],
+               "should": [{"item": "Second source for the industry renewal rate", "status": "open"}],
+               "park": [{"item": "Logo redesign feedback"}], "notes": "n1 rests on one source"},
+   "refinements": ["added n4 (onboarding)", "questionnaire qq3 on how paused memberships are recorded"],
+   "one_day_answer": {"situation": "...", "complication": "...", "resolution": "..."}, "user": "continue"},
+  {"n": 2, "worked": ["n1", "n4"], "searches": 6, "verdict_changes": [],
+   "partner": {"go": true, "reviewers": ["evidence", "decision"], "must": []}, "one_day_answer": {"situation": "...", "complication": "...", "resolution": "..."}}
+]
+```
+
+- Each kept leaf's `finding`: `verdict` (`confirmed`, `revised`, `refuted`, `inconclusive`), `confidence` (`high`, `medium`, `low`), `note`, `would_change`, `round`. Its `workplan.kill_if` says, before any data, what result would refute it.
+- `loop.budget`: 3 rounds for up to about 10 open hypotheses, 5 for more or a deep deck; `extended_by` the rounds the user added; `stop_reason` `converged`, `budget` or `user`.
+- `partner.must` items carry `status` (`open`, `done`, `rejected` with a `note`); `go` is true only when none is open.
+- In `deck_detailed`, the hypotheses and their workplans live in `issue_tree` too (3–5 level-1 nodes, leaves optional); the deep-deck rules (T, L) do not apply to it.
+
+### Front end (`deck_deep`)
+
+```json
+"issues": [
+  {"id": "i-1", "text": "Memberships in the new regions have been flat for three months", "kind": "symptom", "source": "user",
+   "importance": "high", "node_ids": ["n2"], "status": "kept"},
+  {"id": "i-2", "text": "Head-office overhead allocation", "kind": "constraint", "source": "material", "status": "out_of_scope",
+   "reason": "Set by the board, not by the regional teams"}
+],
+"frameworks_scan": [
+  {"framework": "Value drivers (ROIC tree)", "applies": true, "why": "growth depends on volume, price and retention", "node_ids": ["n2", "n3"]},
+  {"framework": "Porter's five forces", "applies": false, "why": "the question is our execution, not the industry's attractiveness"}
+],
+"questionnaire": [
+  {"id": "qq1", "to": "Operations lead", "question": "How does the membership system record a member who pauses for a month?",
+   "purpose": "Count active members correctly", "node_ids": ["n4a"], "status": "draft"}
+]
+```
+
+- `issues[]`: every issue raised (Step 0 of `deep-deck.md`), `kind` (`symptom`, `cause`, `question`, `constraint`, `opportunity`), `status` (`kept` with `node_ids`, `merged` or `out_of_scope` with a `reason`).
+- `frameworks_scan[]`: at least three frameworks from `frameworks.md`, applied or not, with why (K-04).
+- `questionnaire[]`: `to` is a role, never a private name; `inventory_ids` and `node_ids` say what it serves; `status` `draft`, `sent`, `answered` (with `answer`) or `declined`.
 
 ### Decision audit (`deck_detailed`, `deck_deep`)
 
-`decision_audit` records Step 2b of `SKILL.md`. It is not rendered; `check.py` reads it.
+`decision_audit` records Step 3b of `SKILL.md`. It is not rendered; `check.py` reads it.
 
 ```json
 "decision_audit": {
@@ -75,8 +174,11 @@ The spec is one JSON file (schema: `scripts/storyline.schema.json`, JSON Schema 
   {"id": "n1", "code": "1", "label": "Demand", "hypothesis": "Mid-market firms will pay for AP automation within two years"},
   {"id": "n1a", "code": "1a", "parent": "n1", "hypothesis": "Invoice volumes grow faster than finance headcount",
    "priority": {"importance": "high", "influence": "medium"},
-   "workplan": {"analysis": "Invoice CAGR against headcount CAGR", "exhibit": "line-trend, two lines, 2019–25",
-                "sources": ["Census ABS"], "knock_out": true},
+   "origin": "skill",
+   "workplan": {"question": "How fast have invoice volumes and finance headcount grown in mid-market firms?",
+                "analysis": "Invoice CAGR against headcount CAGR", "data_needed": ["invoice volumes 2019–25", "finance headcount 2019–25"],
+                "inventory_ids": ["i1"], "frame": "f1", "exhibit": "line-trend, two lines, 2019–25",
+                "sources": ["Census ABS"], "owner": "analyst", "timing": "week 1", "knock_out": true},
    "finding": {"verdict": "confirmed", "note": "..."}},
   {"id": "n5", "label": "Regulation", "hypothesis": "...", "cut_reason": "Timing is set by regulators, not by us"}
 ],
@@ -295,5 +397,11 @@ The sidebar itself alternates two looks in deck order: a tinted `box` and an `op
 | S3 full agenda straight before the first section tracker; L-03 backup without an appendix divider; A-09 one title shape on over a quarter of titles (", so" over a tenth) or three in a row; A-13 one archetype over 30% or tables over 40% of a 15+ slide deck | warn |
 | P-01 statement without time frame; T-01 label-like hypothesis; T-02 unscored or low leaf, pruned node not in the appendix; T-03 no workplan; T-04 no verdict; L-01 outside 30–60 slides; L-02 section over 20; L-03 appendix share or order; L-04 make it happen not last (`deck_deep`) | warn |
 | S3 navigation in a deck with fewer than 10 content slides; section dividers and agenda trackers mixed in one deck | warn |
+| Q-01 web sources with no search log and no `unlogged_reason` (`deck_deep`); search without a query, naming unknown data points or frames; Q-02 query containing a deck value; Q-05 workplan naming an unknown frame; Q-06 corroboration search containing the value or unknown | fail |
+| Q-01 no search log (other modes), `unlogged_reason` while a log file exists, web source in no logged search; Q-02 other figure in a query; Q-03 conclusion in a query or frame question; Q-04 template not run for every unit, framed search matching no template; Q-05 frame fixed after its first search, leaf without a frame; Q-06 corroboration without `search_id` (`deck_deep`) | warn |
+| LP-01 filled deck with no recorded rounds (`deck_deep`), rounds out of order; LP-02 partner says go with a must item open; LP-03 no `stop_reason`, or converged while the last round changed verdicts or left must items open; LP-04 rounds naming unknown nodes | fail |
+| LP-01 no recorded rounds (`deck_detailed`); LP-02 deep-deck round with fewer than two reviewers; LP-03 budget overrun without `extended_by`, stopped with must items open, budget reason before the budget ran out; LP-04 leaf without a verdict after the loop | warn |
+| K-01 no key questions, K-03 no data inventory (`deck_deep`; unless `intake.declined`); K-02 unknown node; K-03 workplan naming an unknown inventory entry; K-04, K-05, K-06 unknown ids | fail |
+| K-01 no key questions, K-03 no data inventory (`deck_detailed`), fewer than 2 secondary questions (`deck_deep`); K-02 fewer rivals than user hypotheses, user hypothesis without verdict or tree node; K-03 public sources only, obtainable source without owner or how; K-04 under three frameworks or none applied; K-05 kept issue in no node, merged or out-of-scope issue without reason; K-06 obtainable source no question asks for; K-07 brand colour darkened to read on white | warn |
 | A-12 sidebar value rows on more than a third of content slides or on two in a row; B-12 placeholders left in a full deck | warn |
 | A-12 density: thin slide, lone chart, thin sidebar, boxes < 3 bullets, KPI without drivers, one conclusion device > 40% or 3 in a row, table callout without row notes, end page without next steps | warn |

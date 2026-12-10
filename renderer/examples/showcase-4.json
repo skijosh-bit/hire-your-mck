@@ -1089,5 +1089,35 @@
     ]
    }
   ]
- }
+ },
+  "intake": {
+    "key_questions": {
+      "primary": "How much of its emissions can Example Logistics cut at a profit, and where should it start?",
+      "secondary": [
+        "Which levers cut emissions and save money?",
+        "Who should run the plan?",
+        "Where do electric vans fit, and which countries go first?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Example Logistics lever model and route data (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Example Logistics pilot reports, 2026 (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
+  }
 }

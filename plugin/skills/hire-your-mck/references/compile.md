@@ -105,6 +105,6 @@ Read the deck against `compile.units`, unit by unit: is each critical unit there
 conditions, confidence and ranking of options? Then read every correction's `affects` slides together. Record the
 result in `compile.check`
 (`critical_units`, `preserved`, `notes`). Fix any loss before rendering. Then continue with Steps 3–5 of
-`SKILL.md`; skip Step 2b.
+`SKILL.md`; skip Step 3b.
 
 In the delivery note, list the corrections and the untraceable numbers.

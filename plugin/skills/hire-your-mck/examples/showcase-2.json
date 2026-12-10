@@ -1408,5 +1408,52 @@
         ]
       }
     ]
+  },
+  "intake": {
+    "key_questions": {
+      "primary": "How does Example Freight close its $40M margin gap in the mid-market?",
+      "secondary": [
+        "Is mid-market growth structural?",
+        "Which levers close the gap, and which capability do we lack?",
+        "How should the launch be staged?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Example Freight account P&L (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Example Freight pricing and network analysis (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i3",
+        "name": "Example Freight mid-market plan (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i4",
+        "name": "Public statistics and reports found on the web",
+        "kind": "public",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "research": {
+    "unlogged_reason": "Example built before search logging (hire-your-mck 1.4.0); its web searches were not recorded"
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
   }
 }

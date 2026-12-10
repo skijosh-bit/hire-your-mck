@@ -17,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 NAME = "hire-your-mck"
 OUT = ROOT / "plugin" / "skills" / NAME
 DIST = ROOT / "dist"
+HOOKS = ROOT / "plugin" / "hooks" / "hooks.json"
 
 RENDER_WRAPPER = '''"""Render a storyline spec. Usage: python render.py <spec.json> [--out DIR] [--theme navy] [--font-pair arial]"""
 import pathlib
@@ -47,6 +48,8 @@ def build(OUT=OUT, zip_it=True):
         shutil.copy(f, OUT / "examples" / f.name)
 
     shutil.copy(ROOT / "tools/spec/check.py", OUT / "scripts" / "check.py")
+    shutil.copy(ROOT / "tools/spec/check_research.py", OUT / "scripts" / "check_research.py")
+    shutil.copy(ROOT / "tools/spec/searchlog.py", OUT / "scripts" / "searchlog.py")
     shutil.copy(ROOT / "tools/spec/verify.py", OUT / "scripts" / "verify.py")
     shutil.copy(ROOT / "docs/spec/storyline.schema.json", OUT / "scripts" / "storyline.schema.json")
     for f in (ROOT / "renderer").glob("*.py"):
@@ -60,6 +63,9 @@ def build(OUT=OUT, zip_it=True):
 
     if not zip_it:
         return
+    # Plugin hooks live beside skills/, not inside the skill: the search log (Q-01) runs on every WebSearch / WebFetch
+    (HOOKS.parent).mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "skill" / "hooks.json", HOOKS)
     DIST.mkdir(exist_ok=True)
     zpath = DIST / f"{NAME}.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
@@ -81,6 +87,8 @@ def check():
                 out += diff(sub)
             return [x for x in out if x != "__pycache__"]
         stale = diff(filecmp.dircmp(fresh, OUT, ignore=["__pycache__"])) if OUT.exists() else ["(missing)"]
+        if not HOOKS.exists() or not filecmp.cmp(ROOT / "skill" / "hooks.json", HOOKS, shallow=False):
+            stale.append("hooks/hooks.json")
     if stale:
         print("plugin copy is out of date; run python tools/build_skill.py:", ", ".join(sorted(set(stale))))
         sys.exit(1)

@@ -1925,5 +1925,42 @@
     ]
    }
   ]
- }
+ },
+  "intake": {
+    "key_questions": {
+      "primary": "How can Example Health cut patient no-shows across its clinic network?",
+      "secondary": [
+        "How large is the loss from no-shows?",
+        "Why does Riverside trail the other clinics?",
+        "What would patients change about booking?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Example Health clinic operations report (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Example Health patient interviews, n = 18 (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i3",
+        "name": "Example Health patient survey, October 2026 (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
+  }
 }

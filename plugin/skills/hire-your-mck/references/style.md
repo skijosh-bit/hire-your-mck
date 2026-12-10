@@ -1,6 +1,6 @@
 # Style
 
-The grammar follows 2020+ public McKinsey decks. Colors and fonts are our own (never a firm's).
+The grammar follows 2020+ public McKinsey decks. Colors and fonts are our own (never a firm's), or the client's own colours when the deck is for a client.
 
 ## Bullets
 
@@ -56,6 +56,8 @@ Vary them across the deck; see `archetypes.md`. Do not label a conclusion "So wh
 
 ## Themes
 `meta.theme`: `navy` (default; deep navy + electric blue), `crimson` (charcoal + one red), `forest` (deep green), `mono` (black and white, prints well), `vivid` (startup pitch: violet + coral), `slate` (steel blue + amber), `terracotta` (warm earth). Every theme keeps the same grammar: one highlight color, flat charts, no gridlines, direct labels.
+
+**Client colours** (`meta.brand`, K-07). A deck for a named client wears the client's colours, as a consulting team's would: take the primary and one accent from the client's brand guide, logo or website stylesheet and record where they came from. The theme's grammar stays: primary for titles, dark fills and the sidebar tint; accent for the one highlight and big numbers; other bars a grey tint of the primary; neutrals unchanged. The renderer darkens a colour that would not read on white (4.5:1 for text, 3:1 for highlights); if that changes it visibly, pick the client's darker brand colour instead. Never a consulting firm's colours.
 
 Fonts default to Georgia (titles) + Arial (body), installed everywhere. Others: `aptos-serif-aptos` (Microsoft 365 only), `arial`, `calibri`, `aptos`.
 

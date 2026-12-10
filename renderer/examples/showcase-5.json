@@ -1335,5 +1335,41 @@
         ]
       }
     ]
+  },
+  "intake": {
+    "key_questions": {
+      "primary": "Should Example Ledger build AI into its plans for the smallest firms?",
+      "secondary": [
+        "How do the smallest firms use and pay for AI today?",
+        "Where can we lead against competing platforms?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Example Ledger market model (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Example Ledger owner survey, 2026 (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i3",
+        "name": "Example Ledger AI package pilot, 40 firms, 2026 (fictional)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
   }
 }

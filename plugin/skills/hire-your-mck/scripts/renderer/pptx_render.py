@@ -4499,7 +4499,7 @@ def layout_check(slide, page_no, body_font="Arial"):
 
 def render(spec_dict, out_path, theme=None, font_pair=None):
     spec = Spec(spec_dict)
-    tok = tokens.resolve(theme or spec.meta.get("theme"), font_pair or spec.meta.get("font_pair"))
+    tok = tokens.resolve(theme or spec.meta.get("theme"), font_pair or spec.meta.get("font_pair"), spec.meta.get("brand"))
     FONTS.update(body=tok["font_body"], title=tok["font_title"])
     prs = Presentation()
     prs.slide_width = Inches(G["slide_w"])

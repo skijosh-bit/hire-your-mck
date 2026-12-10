@@ -1246,6 +1246,10 @@ if cp:
         out("CP-04", "fail", "compile.check is missing; read the deck against every critical unit before rendering")
     elif ck.get("critical_units") != n_crit or ck.get("preserved", 0) < n_crit:
         out("CP-04", "fail", f"compile.check: {ck.get('preserved')} of {n_crit} critical units preserved (check says {ck.get('critical_units')}); fix the losses")
+# K: intake and front end, Q: how the evidence was searched for (check_research.py, next to this file)
+sys.path.insert(0, str(_here))
+import check_research  # noqa: E402
+check_research.run(spec, out, ap.parse_args().spec, value_in_excerpt)
 fails = [r for r in results if r[1] == "fail"]; warns = [r for r in results if r[1] == "warn"]
 for rule, st, sid, det in results:
     if st != "pass" or rule == "schema":

@@ -126,3 +126,40 @@ A fresh agent compiled the c7 B deck (RouteSprout) in restyle mode: 24 slides, 0
 Fixed from its notes: compile `corrections` items now allow `source_loc`, `evidence` and `affects`, which check.py (CP-03) requires, so a correction could never pass before; data points take `decimals` so a source's 1.92 is not shown as 1.9 (compile.md says to use it); A-01 no longer reads "Q1 2028" as a number.
 
 Seen in the deck, open: a 17-point line chart with crowded x labels and overlapping end and start labels (slide 12; fixed: x labels skip to fit, multi-series end labels are drawn on a pinned plot and pushed apart, start labels drop when they would collide); timeline bars too narrow for their labels broke words (slide 13; fixed: the label goes beside the bar, or just above it when the next bar is in the way); long footnotes could sit on the body without a warning (fixed: the body leaves room for wrapped footnotes, and over one extra line warns); sidebar bullets max 4 and one-line exec sub-points made the agent move source detail to footnotes and body slides.
+
+## Round 6 · 2026-12-10 · search smuggling, intake and the consulting front end (fork: skijosh-bit/hire-your-mck)
+
+Source: Dan Shapiro's "search smuggling" (December 2026). Citation checks (V-01 to V-06) prove that a number is real; they cannot show that the search behind it was fair, and a hypothesis-first deck skill commits to an answer before it searches. The fork also asks for what only the user holds (their questions, the hypotheses they already have, their data and how each number is produced) before any research starts.
+
+| # | Finding | Rule | Where it went |
+|---|---|---|---|
+| R6-1 | Citation checks cannot see a rigged search; only the queries can | Q-01 log every search | `searchlog.py` (start, hook, add, import), plugin hook on WebSearch and WebFetch, `research.log`, Searches sheet |
+| R6-2 | Guessed values and conclusions in the search box | Q-02, Q-03 | check_research.py: fail on a deck value in a query, warn on other figures, claim-bearing four-word runs and leading phrases |
+| R6-3 | Nothing keeps units compared on one exhibit to the same search terms | Q-04, Q-05 | `research.frames` (neutral question, population, units, templates, `fixed_at`), workplan `frame` |
+| R6-4 | A second source can be found by searching for the value itself | Q-06 | `corroboration.search_id`; deep-deck second pass |
+| R6-5 | The user's questions, hypotheses and data are not asked for before the research | K-01–K-03 | `intake` (key questions, hypotheses with origin and verdict, data inventory); Checkpoint 1 pushes for them; Intake sheet |
+| R6-6 | The user's hypotheses risk becoming the only ones tested | K-02 | rivals at least as many as the user's; every hypothesis gets a verdict |
+| R6-7 | The issue tree was the only starting point | K-04, K-05, K-06 | deep-deck Steps 0 (issue identification and analysis, framework scan), 4 (issue analysis worksheet), 4b (project questionnaire); `issues`, `frameworks_scan`, `questionnaire`; `frameworks.md` |
+| R6-8 | Client decks in our colours, not the client's | K-07 | `meta.brand`; `tokens.brand_tokens` darkens a colour below 4.5:1 (text) or 3:1 (highlights) |
+
+**Verified by:** `tools/spec/test_research_rules.py` (every Q and K rule fires on a bad variant and stays quiet on a clean one; hook logs inside an enabled folder only, survives bad input, import is idempotent); all nine example decks 0 fail with the same warnings as before (examples got `intake` and, for those with web sources, `research.unlogged_reason`); a branded render checked as an image; `build_skill.py --check`.
+
+**Open:** a live end-to-end run of the hook inside Claude Code with subagents; renderer types that `frameworks.md` lists as not drawn yet (five-forces diagram, Pareto bar plus cumulative line, log axes, box plots, branching flow charts); Phase 2 rules from the same audit (comparison frames aligned on launch date, no pooling of units that behave differently, causal-direction and root-cause standards, all-specification reporting for regressions); a benchmark that counts smuggled queries with and without these rules, as Shapiro measured them.
+
+## Round 7 · 2026-12-10 · issues → research loop → story, with an AI partner (fork)
+
+Feedback (fork owner): the README said "the storyline is approved before any data work… the order a consulting team works in". The method this repo cites (Conn & McLean, `docs/research/seven-steps.md`) structures first (problem, tree, prioritisation, workplan with dummy charts), treats the one-day answer as a draft refined "like an accordion", and writes the story at synthesis. Approving a storyline before data is also the commitment that steers AI research toward its own guess (Shapiro, Round 6). The owner asked for a loop that keeps gathering, proving and disproving, with an AI partner guiding it, and questioned a fixed three-round cap for large problems.
+
+| # | Change | Where |
+|---|---|---|
+| R7-1 | Standard mode reordered: Step 1 issue map and workplan (hypotheses with rivals, `kill_if`, dummy exhibits titled as questions, research frames); Checkpoint 2 approves the map, not a storyline; Step 2 the research loop; Step 3 storyline from the verdicts; Step 3b decision audit; Checkpoint 3 approves the storyline | SKILL.src.md; later steps renumbered 4–6, cross-references updated |
+| R7-2 | The loop: Plan → Gather → Test → Partner review → Refine, every open hypothesis per round; stops on convergence (no verdict change, partner go, no open must-fix), budget (3, or 5 for large or deep work; user can extend) or the user | references/loop.md; `loop`, `iterations`; LP-01–LP-04 in check_research.py |
+| R7-3 | The AI partner: a separate agent that judges each round with the owner's first-principles questions (so what, strongest rival, symptom or cause, how a number is produced, direction of cause, same yardstick, what would flip the decision, was the search fair, is it converging); deep decks use a two-reviewer panel (evidence, decision), after Karpathy's LLM Council | references/partner.md |
+| R7-4 | Deep decks: ghost titles are questions until the verdicts; the analysis step is the loop with the panel; synthesis only after the loop stops | references/deep-deck.md |
+| R7-5 | Findings carry `confidence`, `would_change`, `round` and may be `inconclusive` | schema |
+| R7-6 | Workbook Iterations sheet: rounds, verdict changes, partner must-fix items, the one-day answer per round, where each hypothesis ended | renderer/xlsx_render.py |
+| R7-7 | Examples in the shipped references no longer overlap the benchmark questions (dental, home care, pay percentiles) | spec-guide.md, partner.md, SKILL.src.md |
+
+**Verified by:** `tools/spec/test_research_rules.py` (LP rules fire on a missing loop, a false "converged", a go with an open must-fix, mis-numbered rounds and an overrun budget; a clean loop passes with no schema error); all example decks unchanged in fails and warnings (`loop.unrecorded_reason` added); Iterations sheet rendered; `build_skill.py --check`.
+
+**Open:** whether the loop converges within the default budgets on large trees (the benchmark's iteration logs will show it); an evidence map (hypothesis ↔ data point ↔ source ↔ search) to expose single-source verdicts.

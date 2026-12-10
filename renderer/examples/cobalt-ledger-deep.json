@@ -6791,5 +6791,131 @@
       "label": "Assumptions for the fictional company, confirmed by the user at checkpoint 4",
       "content": "Cobalt Ledger has about 100,000 paying small-business customers; the AI package lifts the plan price by $5 a month; a team of 20 engineers builds it in 12 months; a customer runs about 2,000 categorizations and 50 questions a month, each question using about 5,000 input and 500 output tokens."
     }
-  ]
+  ],
+  "intake": {
+    "key_questions": {
+      "primary": "Should Cobalt Ledger launch an AI package for its small-business customers in H1 2027, in what form and at what price, so that it pays back within 24 months?",
+      "secondary": [
+        "Are small firms ready to use AI in their accounting, and what holds them back?",
+        "How much time does AI save, and can owners trust what it does?",
+        "Have competitors already made AI part of the product and the price?",
+        "Does an AI package pay back within 24 months?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Cobalt Ledger planning assumptions (checkpoint 4)",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Public statistics and reports found on the web",
+        "kind": "public",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i9",
+        "name": "Assumptions for the fictional company, confirmed at a checkpoint",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "issues": [
+    {
+      "id": "is1",
+      "text": "Are small firms ready to use AI in their accounting, and what holds them back?",
+      "kind": "question",
+      "source": "skill",
+      "importance": "high",
+      "node_ids": [
+        "n1"
+      ],
+      "status": "kept"
+    },
+    {
+      "id": "is2",
+      "text": "How much time does AI save, and can owners trust what it does?",
+      "kind": "question",
+      "source": "skill",
+      "importance": "high",
+      "node_ids": [
+        "n2"
+      ],
+      "status": "kept"
+    },
+    {
+      "id": "is3",
+      "text": "Have competitors already made AI part of the product and the price?",
+      "kind": "question",
+      "source": "skill",
+      "importance": "high",
+      "node_ids": [
+        "n3"
+      ],
+      "status": "kept"
+    },
+    {
+      "id": "is4",
+      "text": "Does an AI package pay back within 24 months?",
+      "kind": "question",
+      "source": "skill",
+      "importance": "high",
+      "node_ids": [
+        "n4"
+      ],
+      "status": "kept"
+    }
+  ],
+  "frameworks_scan": [
+    {
+      "framework": "Industry analysis",
+      "applies": true,
+      "why": "adoption of AI by firm size sets how large the opening is",
+      "node_ids": [
+        "n1"
+      ]
+    },
+    {
+      "framework": "Competitive analysis",
+      "applies": true,
+      "why": "whether rival platforms already include AI in the plan price decides the form of the package",
+      "node_ids": [
+        "n3"
+      ]
+    },
+    {
+      "framework": "Net present value",
+      "applies": true,
+      "why": "the success criterion is payback within 24 months",
+      "node_ids": [
+        "n4"
+      ]
+    },
+    {
+      "framework": "Pricing models",
+      "applies": true,
+      "why": "the package can be priced as an add-on or through the plan price",
+      "node_ids": [
+        "n4"
+      ]
+    },
+    {
+      "framework": "Porter's Five Forces",
+      "applies": false,
+      "why": "the decision is a product launch inside a market we already serve, not whether to enter it"
+    }
+  ],
+  "research": {
+    "unlogged_reason": "Example built before search logging (hire-your-mck 1.4.0); its web searches were not recorded"
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
+  }
 }

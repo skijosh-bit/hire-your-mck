@@ -1,0 +1,17 @@
+{
+  "description": "Search log (Q-01): appends every WebSearch and WebFetch to .hire-your-mck/search-log.jsonl in a folder where `searchlog.py start` has turned it on. Does nothing elsewhere.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/hire-your-mck/scripts/searchlog.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

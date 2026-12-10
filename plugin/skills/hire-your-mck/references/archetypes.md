@@ -1,6 +1,6 @@
 # Archetypes
 
-First decide **what the title compares** (Zelazny's comparison types plus structure and argument), then pick the archetype. `message_type` and `archetype` go on the slide; the body uses one of the `kind`s below.
+First decide **what the title compares** (Zelazny's comparison types plus structure and argument), then pick the archetype. `message_type` and `archetype` go on the slide; the body uses one of the `kind`s below. For a framework's exhibit (five forces, growth-share matrix, value chain, ROIC tree, NPV, statistics) and for the chart names consultants use (bar, column, pie, flow, tornado, waterfall, prioritization, chevron, Gantt), see `frameworks.md`, which maps each to the archetypes here.
 
 ## Routing: message → archetype
 

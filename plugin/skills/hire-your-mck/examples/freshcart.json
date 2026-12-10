@@ -1544,5 +1544,28 @@
         ]
       }
     ]
+  },
+  "intake": {
+    "key_questions": {
+      "primary": "Should FreshCart expand its private-label range, and how fast?",
+      "secondary": [
+        "How profitable is private label compared with the rest of the range?",
+        "Where do shoppers want more private label?",
+        "What did peers need to expand, and what limits our pace?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "FreshCart research provided by the user",
+        "kind": "document",
+        "status": "have",
+        "used": true
+      }
+    ]
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
   }
 }

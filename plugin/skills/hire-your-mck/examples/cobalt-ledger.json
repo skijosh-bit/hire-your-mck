@@ -1620,5 +1620,38 @@
       "kind": "derived",
       "name": "Team analysis of the sources above"
     }
-  ]
+  ],
+  "intake": {
+    "key_questions": {
+      "primary": "Should Cobalt Ledger launch an AI package for its small-business customers now?",
+      "secondary": [
+        "How far have small firms adopted AI, and in which functions?",
+        "What holds small firms back from using AI in their accounting?",
+        "Does AI pay off in accounting, and have competing platforms shipped it?"
+      ],
+      "origin": "skill"
+    },
+    "data_inventory": [
+      {
+        "id": "i1",
+        "name": "Public statistics and reports found on the web",
+        "kind": "public",
+        "status": "have",
+        "used": true
+      },
+      {
+        "id": "i2",
+        "name": "Cobalt Ledger's own customer and product-usage data",
+        "kind": "system",
+        "status": "cannot",
+        "note": "Fictional company: the example is built from public data only"
+      }
+    ]
+  },
+  "research": {
+    "unlogged_reason": "Example built before search logging (hire-your-mck 1.4.0); its web searches were not recorded"
+  },
+  "loop": {
+    "unrecorded_reason": "Example built before the research loop existed (hire-your-mck 1.4.0); its rounds were not recorded"
+  }
 }

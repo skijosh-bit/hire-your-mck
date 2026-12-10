@@ -44,7 +44,7 @@
     "issue_tree": {
       "type": "array",
       "minItems": 3,
-      "description": "Steps 2–6 of the seven-step process (deck_deep). Level-1 nodes (no parent) become the sections; kept leaves become the lead slide's index and the evidence codes (T-01…T-04).",
+      "description": "The hypotheses. deck_deep: Steps 2–6 of the seven-step process; level-1 nodes (no parent) become the sections; kept leaves become the lead slide's index and the evidence codes (T-01…T-04). deck_detailed: the issue map of Step 1 (3–5 level-1 hypotheses), tested by the research loop; the T and L rules do not apply.",
       "items": {
         "$ref": "#/$defs/issue_node"
       }
@@ -83,6 +83,30 @@
     },
     "compile": {
       "$ref": "#/$defs/compile"
+    },
+    "intake": {
+      "$ref": "#/$defs/intake"
+    },
+    "issues": {
+      "$ref": "#/$defs/issues"
+    },
+    "frameworks_scan": {
+      "$ref": "#/$defs/frameworks_scan"
+    },
+    "questionnaire": {
+      "$ref": "#/$defs/questionnaire"
+    },
+    "research": {
+      "$ref": "#/$defs/research"
+    },
+    "loop": {
+      "$ref": "#/$defs/loop"
+    },
+    "iterations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/iteration"
+      }
     }
   },
   "$defs": {
@@ -156,6 +180,32 @@
           ],
           "default": "client_diagnostic",
           "description": "deck_deep preset chosen at checkpoint 1. client_diagnostic: summary + contents tracker, sizing, ends on how to make it happen, appendix 15–30%. policy_analysis: methodology and sensitivities up front, appendix up to 55%. research_report: key questions or a framework as the agenda, ends on key takeaways (L-03, L-04)."
+        },
+        "brand": {
+          "type": "object",
+          "required": [
+            "primary"
+          ],
+          "additionalProperties": false,
+          "description": "The client's own colours (K-07, style.md). The renderer builds the theme from them on top of meta.theme: primary for titles and dark fills, accent for highlights and big numbers; it darkens any colour too light to read on white and keeps the shared neutrals. Never a consulting firm's colours.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Whose colours (the client)."
+            },
+            "primary": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "source": {
+              "type": "string",
+              "description": "Where the colours came from: brand guide, logo, website stylesheet, or the user."
+            }
+          }
         }
       }
     },
@@ -2168,6 +2218,10 @@
               },
               "note": {
                 "type": "string"
+              },
+              "search_id": {
+                "$ref": "#/$defs/id",
+                "description": "The logged search that found this second source; its query must not contain the value (Q-06)."
               }
             }
           }
@@ -2581,6 +2635,38 @@
             "knock_out": {
               "type": "boolean",
               "description": "An analysis that could end the branch on its own; run these first."
+            },
+            "question": {
+              "type": "string",
+              "description": "Issue analysis worksheet: the neutral question the analysis answers."
+            },
+            "data_needed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Issue analysis worksheet: the data the analysis needs."
+            },
+            "inventory_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "Data inventory entries that supply it (intake.data_inventory)."
+            },
+            "frame": {
+              "$ref": "#/$defs/id",
+              "description": "The research frame (research.frames) its searches follow (Q-05)."
+            },
+            "owner": {
+              "type": "string"
+            },
+            "timing": {
+              "type": "string"
+            },
+            "kill_if": {
+              "type": "string",
+              "description": "The result that would refute the hypothesis, written before any data."
             }
           }
         },
@@ -2590,19 +2676,44 @@
             "verdict"
           ],
           "additionalProperties": false,
-          "description": "Step 5–6 result. refuted and revised leaves get new titles (T-04).",
+          "description": "The research loop's result for this hypothesis (loop.md). refuted and revised leaves get new titles (T-04).",
           "properties": {
             "verdict": {
               "enum": [
                 "confirmed",
                 "revised",
-                "refuted"
+                "refuted",
+                "inconclusive"
               ]
             },
             "note": {
               "type": "string"
+            },
+            "confidence": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "would_change": {
+              "type": "string",
+              "description": "The evidence that would flip this verdict."
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The loop round that set the current verdict."
             }
           }
+        },
+        "origin": {
+          "enum": [
+            "user",
+            "skill",
+            "framework"
+          ],
+          "description": "Who proposed the hypothesis: the user at intake, the skill, or a framework scan. User hypotheses are tested like any other and never limit the tree (K-02)."
         }
       }
     },
@@ -3938,6 +4049,657 @@
             "none"
           ],
           "default": "gap"
+        }
+      }
+    },
+    "intake": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Checkpoint 1 intake (K-01–K-03, references/intake.md). Not rendered; check.py reads it and the workbook lists it on the Intake sheet.",
+      "properties": {
+        "key_questions": {
+          "type": "object",
+          "required": [
+            "primary"
+          ],
+          "additionalProperties": false,
+          "description": "The question the deck must answer and the questions under it, in the user's words where they gave them.",
+          "properties": {
+            "primary": {
+              "type": "string",
+              "minLength": 10
+            },
+            "secondary": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 5
+              }
+            },
+            "origin": {
+              "enum": [
+                "user",
+                "skill",
+                "both"
+              ],
+              "description": "user: typed by the user; skill: drafted by the skill and accepted; both: drafts the user edited."
+            }
+          }
+        },
+        "hypotheses": {
+          "type": "array",
+          "description": "Every hypothesis on the table at intake: the user's own and the rivals the skill adds. Each one is tested like any other and ends with a verdict (K-02).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text",
+              "origin"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 8
+              },
+              "origin": {
+                "enum": [
+                  "user",
+                  "skill",
+                  "framework"
+                ]
+              },
+              "node_id": {
+                "$ref": "#/$defs/id",
+                "description": "deck_deep: the issue-tree node that carries it; its finding is the verdict."
+              },
+              "verdict": {
+                "enum": [
+                  "confirmed",
+                  "revised",
+                  "refuted",
+                  "inconclusive",
+                  "untested"
+                ],
+                "description": "Decks without an issue tree record the verdict here."
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "data_inventory": {
+          "type": "array",
+          "description": "Every data source the user has, can get, or cannot get (K-03): systems, exports, accounts, APIs, documents, people to interview, data to buy or survey.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 2
+              },
+              "kind": {
+                "enum": [
+                  "system",
+                  "export",
+                  "account",
+                  "api",
+                  "document",
+                  "people",
+                  "public",
+                  "purchase",
+                  "survey",
+                  "other"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "have",
+                  "can_get",
+                  "cannot",
+                  "unknown"
+                ]
+              },
+              "owner": {
+                "type": "string",
+                "description": "Who holds it or can pull it (a role, not a private name)."
+              },
+              "how": {
+                "type": "string",
+                "description": "How and by when it can be had (export path, request, purchase, interview)."
+              },
+              "covers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Topics or issue-tree node ids it can answer."
+              },
+              "used": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "declined": {
+          "type": "string",
+          "description": "When the user chose not to give key questions, hypotheses or the inventory: what they said, in a few words."
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 5
+          },
+          "kind": {
+            "enum": [
+              "symptom",
+              "cause",
+              "question",
+              "constraint",
+              "opportunity"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "user, material, interview, data, or framework:<name>"
+          },
+          "importance": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "node_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "status": {
+            "enum": [
+              "kept",
+              "merged",
+              "out_of_scope"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why an issue was merged or left out of scope."
+          }
+        }
+      }
+    },
+    "frameworks_scan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "framework",
+          "applies",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "framework": {
+            "type": "string",
+            "minLength": 3,
+            "description": "A framework name from references/frameworks.md."
+          },
+          "applies": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 5
+          },
+          "node_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "questionnaire": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "to",
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "to": {
+            "type": "string",
+            "description": "The role who answers (CFO, ops lead, store managers), never a private name."
+          },
+          "question": {
+            "type": "string",
+            "minLength": 8
+          },
+          "purpose": {
+            "type": "string",
+            "description": "What the answer settles."
+          },
+          "node_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "inventory_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "sent",
+              "answered",
+              "declined"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "research_frame": {
+      "type": "object",
+      "required": [
+        "id",
+        "question",
+        "fixed_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 10,
+          "description": "The neutral research question: what to measure, never what to find."
+        },
+        "population": {
+          "type": "string",
+          "description": "Who or what is measured and how items enter the sample."
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Units compared under this frame (markets, segments, competitors); every template runs once per unit (Q-04)."
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Search templates written before any data is pulled; {unit} is replaced by each unit."
+        },
+        "fixed_at": {
+          "type": "string",
+          "description": "ISO date-time the frame was written, before its first search (Q-05)."
+        },
+        "node_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "required": [
+        "id",
+        "tool"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "tool": {
+          "enum": [
+            "search",
+            "fetch",
+            "api",
+            "other"
+          ]
+        },
+        "query": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string",
+          "description": "Who ran it: hook, subagent type, verifier or user."
+        },
+        "session": {
+          "type": "string"
+        },
+        "tool_use_id": {
+          "type": "string"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "URLs the search returned (first 10), as logged."
+        },
+        "frame_id": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "find",
+            "corroborate",
+            "verify",
+            "explore"
+          ]
+        },
+        "data_points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "figure_ok": {
+          "type": "string",
+          "description": "Why a figure in this query is not a guessed answer (a product code, a form number). Q-02 then passes it."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "research": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/research_frame"
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/search"
+          }
+        },
+        "unlogged_reason": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Only when no tool could log the searches, or for a deck built before search logging: why the queries are not on record. Never copy it from an example."
+        }
+      }
+    },
+    "partner_review": {
+      "type": "object",
+      "required": [
+        "go",
+        "must"
+      ],
+      "additionalProperties": false,
+      "description": "The AI partner's review of one round (partner.md).",
+      "properties": {
+        "go": {
+          "type": "boolean",
+          "description": "true only when no must item is open and the verdicts are firm enough"
+        },
+        "must": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "type": "string",
+                "minLength": 5
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "done",
+                  "rejected"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "should": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "type": "string",
+                "minLength": 5
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "done",
+                  "rejected"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "park": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "item"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "type": "string",
+                "minLength": 5
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "done",
+                  "rejected"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "deck_deep: the panel, e.g. [\"evidence\", \"decision\"]"
+        }
+      }
+    },
+    "iteration": {
+      "type": "object",
+      "required": [
+        "n",
+        "partner"
+      ],
+      "additionalProperties": false,
+      "description": "One round of the research loop (loop.md, LP-01–LP-04).",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "worked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Issue-tree nodes worked on this round."
+        },
+        "searches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "node_id",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "node_id": {
+                "$ref": "#/$defs/id"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "partner": {
+          "$ref": "#/$defs/partner_review"
+        },
+        "refinements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "one_day_answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "situation": {
+              "type": "string"
+            },
+            "complication": {
+              "type": "string"
+            },
+            "resolution": {
+              "type": "string"
+            }
+          }
+        },
+        "user": {
+          "type": "string",
+          "description": "The user's call after the round: continue, redirect (and how), or stop."
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The research loop's settings and how it ended (loop.md).",
+      "properties": {
+        "budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "stop_reason": {
+          "enum": [
+            "converged",
+            "budget",
+            "user"
+          ]
+        },
+        "extended_by": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rounds the user added when the budget ran out."
+        },
+        "unrecorded_reason": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Only for decks built before the loop existed. Never copy it from an example."
         }
       }
     }
