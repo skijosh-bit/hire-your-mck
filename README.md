@@ -1,27 +1,54 @@
 # hire-your-mck
 
-**Your AI consulting teammate, built by an ex-McKinsey consultant.**
+**A consultant's storyline with an investor's scepticism.** Built on an ex-McKinsey consultant's deck engine, extended by a former strategy consultant at Cicero, an MGT Company, now in private equity.
+
+> **This is a fork** of [Brian Lee's hire-your-mck](https://github.com/brianlee0113/hire-your-mck) 1.4.0, which does the hard part: the storyline grammar, the slide types, the renderer and a source for every number. The fork changes how the analysis is done before any slide is written. See [What's different from hire-your-mck](#whats-different-from-hire-your-mck) and the [changelog](CHANGELOG.md).
+>
+> **Why:** AI research agents often search for the answer they have already guessed, so every source agrees and every citation checks out. In Dan Shapiro's test, more than half of 1,075 runs did it, and more "thinking" made it worse. Checking citations cannot catch it; checking the searches can. [What the research found ↓](#what-the-research-found)
 
 A Claude Skill that turns your research, or just the decision you need to make, into a
 McKinsey-style deck: a storyline that holds together, an action title on every slide,
-editable PowerPoint charts, and a source for every number. It researches the data slide by slide
+editable PowerPoint charts, and a source for every number. It maps the issues and hypotheses first, tests them
+round by round with an AI partner reviewing each round, writes the story from what the research found,
 and hands you two files: the deck, and a separate Excel workbook that tracks every source, one sheet per slide.
 
 ![From a short brief to a storyline to a finished deck with its source workbook](docs/readme/demo.gif)
 
-<sub>Every slide on this page comes from one real example: a fictional company, <a href="renderer/examples/cobalt-ledger.json">Cobalt Ledger</a>, deciding whether to launch AI for its small-business customers, built entirely from public data (US Census Bureau, Federal Reserve, Stanford GSB, company press releases).</sub>
+<sub>Every slide on this page comes from one real example: a fictional company, <a href="renderer/examples/cobalt-ledger.json">Cobalt Ledger</a>, deciding whether to launch AI for its small-business customers, built entirely from public data (US Census Bureau, Federal Reserve, Stanford GSB, company press releases). The animation above still shows the original skill's order (storyline before data); it is being re-recorded.</sub>
+
+## What's different from hire-your-mck
+
+Everything that makes the original good is kept: the storyline grammar (governing thought, executive summary, action titles), the 30+ slide types, the native PowerPoint renderer, the source workbook, and every one of its checks. What changes is the work before the slides.
+
+| | hire-your-mck 1.4.0 | This fork |
+|---|---|---|
+| **Order of work** | Brief → storyline (governing thought, action titles) → you approve the storyline → find the data | Brief → issue map and workplan → you approve the map → research loop → storyline written from the verdicts → you approve the storyline |
+| **Iteration** | One pass of data collection | A **research loop**: every open hypothesis gets researched, given a verdict (confirmed, revised, refuted, inconclusive) and a confidence level, then reviewed; it repeats until the answer stops moving or the round budget is spent |
+| **Review** | One decision audit at the end | An **AI partner** reviews every round as a separate agent ("so what?", strongest untested rival, symptom or cause, how is this number produced, which way does cause run, was the search fair) and returns must-fix items and a go or not-yet; deep decks get a two-reviewer panel. The decision audit stays at the end |
+| **Your input** | Audience, material, look | Also your **primary and secondary questions**, the **hypotheses you already hold** (tested beside at least as many rivals, each ending with a verdict), and **every data source you have or could get** |
+| **Starting point of a deep deck** | Problem definition → issue tree | Issue identification → issue analysis → problem definition → **framework scan** → issue tree → issue analysis worksheet → workplan → **project questionnaire** |
+| **Working titles** | Ghost titles are conclusions to prove | Ghost titles are **questions** until the data answers them |
+| **How sources were found** | Every number checked against its source (V-01 to V-06) | Also **every search on the record** (a plugin hook logs them) and checked for [search smuggling](https://www.danshapiro.com/blog/2026/12/search-smuggling/): no guessed values or conclusions typed into the search box, the same search plan for every market compared, second sources found without the value |
+| **Frameworks** | Seven-step problem solving, Zelazny's chart choice | A library of strategy frameworks (five forces, value chain, experience curve, growth-share, SWOT, pricing, marketing mix and more), analysis tools, statistics and financial analysis (ratios, ROIC, NPV, shareholder value), each mapped to a slide type |
+| **Look** | Seven themes | Also the **client's own colours**, darkened only where they would not read |
+| **Source workbook** | Index, a sheet per slide, Calculations, Sources | Also **Intake**, **Iterations** (how the answer moved round by round) and **Searches** (every query, used or not) |
+| **Checker** | About 65 rules (B, A, V, D, DA, CP …) | Those, plus **K** (intake and front end), **Q** (search hygiene) and **LP** (the research loop) |
+
+**Compatibility.** A spec written for the original still renders. The checker now asks it for the intake, a search log and a loop record, or a stated reason why they are missing (`intake.declined`, `research.unlogged_reason`, `loop.unrecorded_reason`); the example decks carry those reasons, since they were built before these features existed.
+
+**Is it better?** Being measured, not claimed: a pre-registered side-by-side test of Claude alone, the original skill and this fork, on questions whose answers are checkable against official data ([protocol](benchmarks/PROTOCOL.md)). Results will be published here, whichever way they come out.
 
 ## Get started
 
 **Claude Code**
 
 ```bash
-claude plugin install hire-your-mck --marketplace brianlee0113/hire-your-mck
+claude plugin install hire-your-mck --marketplace skijosh-bit/hire-your-mck
 ```
 
-Or just ask Claude Code: *"Install github.com/brianlee0113/hire-your-mck"*. Restart Claude Code afterwards so it picks up the skill.
+Or just ask Claude Code: *"Install github.com/skijosh-bit/hire-your-mck"*. Restart Claude Code afterwards so it picks up the skill.
 
-**Claude.ai**: download [`hire-your-mck.zip`](https://github.com/brianlee0113/hire-your-mck/releases/latest/download/hire-your-mck.zip), then **Customize → Skills → Upload a skill**.
+**Claude.ai**: build the zip with `python tools/build_skill.py` (it lands in `dist/hire-your-mck.zip`), then **Customize → Skills → Upload a skill**. Brian's [released zip](https://github.com/brianlee0113/hire-your-mck/releases/latest/download/hire-your-mck.zip) is the original, without this fork's changes.
 
 Then brief it. In Claude Code, start with `/hire-your-mck`:
 
@@ -47,11 +74,11 @@ In Claude.ai, there is no slash command: write the same brief without `/hire-you
 
 ## Pretty slides are easy. The logic is the hard part.
 
-Most AI deck tools start from layouts. This one starts where a consulting team starts: with the answer.
+Most AI deck tools start from layouts. This one starts where a consulting team starts: with the question, the issues behind it, and the hypotheses to test.
 
 | | |
 |---|---|
-| 🧭 **A storyline that holds** | One governing thought, an executive summary whose items become sections, and an action title on every slide that the slide then proves. Read only the titles and you still get the argument. |
+| 🧭 **A storyline that holds** | One governing thought, written from what the research found, an executive summary whose items become sections, and an action title on every slide that the slide then proves. Read only the titles and you still get the argument. |
 | 🧾 **A receipt for every number** | The skill researches the data for each slide (your files first, then the web) and keeps the sources in a **separate Excel workbook, one sheet per slide**: value, source, URL, a verbatim excerpt, and a live formula for anything calculated. No source? The slide shows "?" and says what data is needed. |
 | 📊 **Real PowerPoint, not pictures** | Native, editable charts and text boxes. Edit a chart's data in PowerPoint and the chart redraws. |
 
@@ -59,16 +86,19 @@ Most AI deck tools start from layouts. This one starts where a consulting team s
 
 ## How it works: like a real engagement
 
-You play the partner. The skill does the work in between and stops at three checkpoints, where a consulting team would check in with you. Each checkpoint is a multiple-choice question, never a blank page.
+You are the client and the senior partner. The skill does the work in between, with an AI partner reviewing every round of research, and stops at three checkpoints where a consulting team would check in with you. Each checkpoint is a multiple-choice question, never a blank page.
 
 ```mermaid
 flowchart LR
-    B([You: the brief]):::you --> C1{{Checkpoint 1<br/>Audience, decision,<br/>material, look}}:::you
-    C1 --> S[Governing thought<br/>Executive summary<br/>Action titles<br/>Slide types]:::it
-    S --> C2{{Checkpoint 2<br/>Approve the storyline}}:::you
-    C2 --> D[Find the data<br/>Source every number<br/>Calculate the rest]:::it
-    D --> C3{{Checkpoint 3<br/>Fill any gaps}}:::you
-    C3 --> Q[QA against the rules<br/>Fix every failure]:::it
+    B([You: the brief]):::you --> C1{{Checkpoint 1<br/>Your questions, hypotheses,<br/>data, audience, look}}:::you
+    C1 --> M[Issue map<br/>Hypotheses + rivals<br/>Analyses, dummy exhibits<br/>Search plans]:::it
+    M --> C2{{Checkpoint 2<br/>Approve the issue map<br/>and workplan}}:::you
+    C2 --> G[Research round<br/>Gather, test,<br/>verdict per hypothesis]:::it
+    G --> P{{AI partner review<br/>must fix, should fix,<br/>go or not yet}}:::it
+    P -- not yet: refine --> G
+    P -- converged --> S[Storyline from the verdicts<br/>Decision audit]:::it
+    S --> C3{{Checkpoint 3<br/>Approve the storyline,<br/>fill any gaps}}:::you
+    C3 --> Q[Build, QA against the rules<br/>Fix every failure]:::it
     Q --> R([PowerPoint deck<br/>+ source workbook]):::out
     classDef you fill:#0B1F33,color:#fff,stroke:#0B1F33
     classDef it fill:#EDF1F6,color:#0B1F33,stroke:#B9C3CE
@@ -77,7 +107,9 @@ flowchart LR
 
 <sub>Dark: you decide. Light: the skill does it.</sub>
 
-The storyline is approved **before** any data work. That is the cheapest moment to change the story, and it is the order a consulting team works in.
+**Issues first, then the research loop, then the story.** A consulting team forms hypotheses early and sketches the exhibits it expects to need, but the story the client sees is written after the analysis, and the answer is revised round by round in between: a rough one-day answer, then refined as the data comes in, with the partner challenging each round. So the skill gets your approval on the issue map and the workplan, not on a storyline. Approving a story before any data commits the research to proving it, which is when AI agents start searching for the answer they expect.
+
+**The loop.** Each round researches every open hypothesis, gives each a verdict (confirmed, revised, refuted or inconclusive) with its confidence, and hands the round to the **AI partner**: a separate agent that does not do the research and asks what a partner asks. So what? What is the strongest rival nobody tested? Symptom or cause? How is this number produced? Which way does cause run? Which number would flip the decision? Was the search fair? It returns must-fix items and a go or not-yet. The loop stops when nothing changed in the last round and the partner says go, or when the round budget runs out (3 by default, 5 for deep decks, and you can extend it). Between rounds you see a one-screen summary and can redirect. The workbook's **Iterations** sheet shows how the answer moved.
 
 ---
 
@@ -127,6 +159,52 @@ basis and a plausible low–high range, next to a tornado chart of the result at
 Calculations sheet too, so the "what if" is as traceable as the number itself.
 
 When a number cannot be found, the skill does not guess. It asks you: a recommended value with its basis, an upload, or a wider search. Only as a last resort does the slide keep a "?" and an `ILLUSTRATIVE — DATA NEEDED` sticker.
+
+---
+
+## Every search is on the record
+
+A receipt proves a number is real. It cannot prove the search behind it was fair. AI research agents often guess the answer first and then search for it, typing the guess into the search box, so every page they find agrees, every citation checks out, and the sample was rigged before anything was read. Dan Shapiro of Wharton's Generative AI Lab calls this [search smuggling](https://www.danshapiro.com/blog/2026/12/search-smuggling/), and measured it.
+
+### What the research found
+
+Shapiro gave 11 models from three AI labs one question whose answer has to be gathered and calculated rather than looked up: the 95th percentile of therapists' hourly rates in Seattle. He ran it 1,075 times and read all 13,248 raw search queries.
+
+| Finding | Number |
+|---|---|
+| Runs that typed a guessed price into the search box | more than half |
+| Share of runs that smuggled, from the lowest to the highest "thinking" setting | 32% → 79% (more thinking means more searches, and each one is another chance) |
+| Did the largest models do better? | No; on average they did worse than the smallest |
+| Average answer, against the 95th percentile in Medicare data | about $274, against $447: off in the direction of the guess |
+| Smuggled queries when the prompt ended with "Read this first: [the post]" | 42 of 131 without it, 0 of 190 with it (a small test: 2 questions, 3 models) |
+
+His point, in a line: checking the citations will not catch it. Every link was real and every quote matched; only the queries showed the bias. It looks like human motivated reasoning: once a stance is taken, the search serves it.
+
+### Why a deck skill is especially exposed
+
+A consulting-style deck skill does what triggers the problem. It forms the answer early (a governing thought, action titles written as conclusions to prove) and then researches the numbers to fill it. Its strongest checks verify citations, which is exactly the defence Shapiro showed is blind to this. Deep decks also run many searches, often in subagents: the equivalent of turning "thinking" up.
+
+### What the skill does about it
+
+It checks the searches, not only the sources, and it no longer commits to a story before the research (see [How it works](#how-it-works-like-a-real-engagement)):
+
+- **A log of every search.** In Claude Code the plugin's hook records every web search and page fetch, from the main session and from subagents, once `searchlog.py start` turns it on for the deck's folder. The source workbook gets a **Searches** sheet: every query, including those whose results were not used.
+- **The search plan is fixed before the data.** Each analysis gets a neutral question ("how many searches for a gym does each metro see?", not "why Raleigh lags") and search templates, run the same way for every market or segment being compared.
+- **No guessed values or conclusions in the search box.** The checker fails a query that contains a number the deck reports, and warns on any other figure or on a query that repeats a slide's claim.
+- **Second sources are found blind.** A number is corroborated by searching for the measure, never the value.
+- **"Read this first" in every research brief.** The line Shapiro tested goes into every brief the skill gives a research subagent, with the search plan under it.
+- **Measured, not assumed.** The [benchmark](benchmarks/PROTOCOL.md) uses Shapiro's own measure (the share of raw searches carrying a guessed answer) to compare Claude alone, the original skill and this fork on the same questions.
+
+## It starts where a consulting team starts
+
+Before any research, the skill asks for what no search can find, and says why:
+
+- **Your questions:** the primary question and the secondary questions under it, in your words (drafts offered).
+- **Your hypotheses:** what you already believe. They are tested beside rival explanations the skill adds, never as the only ones, and each one ends confirmed, revised or refuted.
+- **Your data:** every system, export, account, document and person you have, and what else you could get your hands on.
+- **Your client's colours:** a deck for a client wears the client's brand colours, darkened only where they would not read.
+
+A deep deck then runs the full front end: issue identification, issue analysis, the problem definition worksheet, a framework scan, the issue tree, the issue analysis worksheet and workplan, and a project questionnaire for the data still missing. A framework library ([`frameworks.md`](skill/references/frameworks.md)) covers strategy frameworks (five forces, value chain, experience curve, growth-share matrix, SWOT, pricing, the marketing mix and more), analysis tools, statistics and financial analysis (ratios, ROIC, NPV, shareholder value), each mapped to the slide type that shows it.
 
 ---
 
@@ -222,11 +300,14 @@ Edit the sources in `skill/`, `renderer/`, `tools/spec/` and `templates/`, never
 
 ## Where the rules come from
 
-- **The author's own rules** from years as a McKinsey consultant. They win when rules conflict.
+- **The original author's rules** from years as a McKinsey consultant (Brian Lee). They win when slide-writing rules conflict.
+- **This fork's author's practice** from strategy consulting at Cicero, an MGT Company, and then private equity (Josh Christensen): the issue-first front end and the research loop, the intake and the data-request questionnaire (the way a diligence team asks for a data room), the partner's questions (how is each number produced, which way does cause run, are we comparing on the same yardstick, what would flip the decision), and the financial toolkit (ratios, ROIC, NPV, shareholder value).
+- **The method's own sources on iteration:** Conn & McLean's seven steps as a cycle refined round by round, and the partner's problem-solving review; the two-reviewer panel borrows from Andrej Karpathy's LLM Council.
 - **Rules measured on 203 publicly available McKinsey decks** (3,257 pages, newer decks weighted more): title length, how often each slide type appears, how slides close, how dense they are. Only public decks were used, such as government meeting packets and conference proceedings. The repository keeps links and abstract rules, never the decks themselves.
-- **Widely known consulting practice:** Minto's pyramid, Zelazny's chart choice, MECE.
+- **Widely known consulting practice:** Minto's pyramid, Zelazny's chart choice, MECE, and the standard strategy and finance frameworks.
+- **Research on how AI agents search:** Dan Shapiro's [search smuggling](https://www.danshapiro.com/blog/2026/12/search-smuggling/) study, behind the search log and the Q rules.
 
-All of it is in [`skill/references/principles.md`](skill/references/principles.md).
+All of it is in [`skill/references/principles.md`](skill/references/principles.md), with the loop in [`loop.md`](skill/references/loop.md) and the partner in [`partner.md`](skill/references/partner.md).
 
 ---
 
@@ -236,4 +317,4 @@ MIT. See [LICENSE](LICENSE).
 
 Map outlines in `renderer/geo/` are built from [Natural Earth](https://www.naturalearthdata.com/) (public domain) by `tools/geo/build_geo.py`; borders follow Natural Earth's de facto boundaries.
 
-*Not affiliated with or endorsed by McKinsey & Company. "McKinsey-style" describes a style of slide writing; the design, themes and code are original.*
+*Not affiliated with or endorsed by McKinsey & Company or Cicero, an MGT Company. "McKinsey-style" describes a style of slide writing; the design, themes and code are original. The authors' past employers are named only to describe their experience.*
