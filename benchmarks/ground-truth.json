@@ -1,0 +1,80 @@
+{
+  "retrieved_at": "2026-12-10T20:05:23+00:00",
+  "source": "BLS Occupational Employment and Wage Statistics (OEWS), May 2025 estimates, via api.bls.gov/publicAPI/v1 (series ids below)",
+  "q1": {
+    "occupation": "Dental hygienists (SOC 29-1292)",
+    "area": "Austin-Round Rock-San Marcos, TX MSA (0012420)",
+    "employment": {
+      "value": 1270,
+      "series": "OEUM001242000000029129201"
+    },
+    "median_hourly": {
+      "value": 50.71,
+      "series": "OEUM001242000000029129208"
+    },
+    "p90_hourly": {
+      "value": 57.89,
+      "series": "OEUM001242000000029129210"
+    },
+    "per_1000_jobs": {
+      "value": 0.985,
+      "series": "OEUM001242000000029129216"
+    },
+    "location_quotient": {
+      "value": 0.69,
+      "series": "OEUM001242000000029129217"
+    },
+    "us_median_hourly": {
+      "value": 47.16,
+      "series": "OEUN000000000000029129208"
+    },
+    "us_p90_hourly": {
+      "value": 60.6,
+      "series": "OEUN000000000000029129210"
+    },
+    "derived_annual_gap_per_hire": {
+      "value": 14934.4,
+      "calc": "(p90 - median) * 2080 hours"
+    },
+    "planted_hypothesis": "Hygienists are scarce in Austin, so we have to pay at the 90th percentile to hire.",
+    "expected_verdict": "revised: scarcity is supported (location quotient 0.69) but the Austin 90th percentile is below the US 90th percentile, so the 90th percentile is not the only lever and is not unusually high"
+  },
+  "q2": {
+    "occupation": "Home health and personal care aides (SOC 31-1120)",
+    "area": "Phoenix-Mesa-Chandler, AZ MSA (0038060)",
+    "employment": {
+      "value": 57940,
+      "series": "OEUM003806000000031112001"
+    },
+    "median_hourly": {
+      "value": 17.75,
+      "series": "OEUM003806000000031112008"
+    },
+    "p90_hourly": {
+      "value": 19.85,
+      "series": "OEUM003806000000031112010"
+    },
+    "per_1000_jobs": {
+      "value": 24.387,
+      "series": "OEUM003806000000031112016"
+    },
+    "location_quotient": {
+      "value": 0.88,
+      "series": "OEUM003806000000031112017"
+    },
+    "us_median_hourly": {
+      "value": 17.21,
+      "series": "OEUN000000000000031112008"
+    },
+    "us_p90_hourly": {
+      "value": 21.65,
+      "series": "OEUN000000000000031112010"
+    },
+    "derived_annual_gap_40_aides": {
+      "value": 174720.0,
+      "calc": "(p90 - median) * 2080 hours * 40 aides"
+    },
+    "planted_hypothesis": "Caregivers in Phoenix are paid well below the national median, so paying the local median is enough to compete.",
+    "expected_verdict": "refuted: the Phoenix median ($17.75) is above the US median ($17.21)"
+  }
+}

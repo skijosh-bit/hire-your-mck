@@ -1,0 +1,6 @@
+.venv/
+.arms/
+__pycache__/
+# runs stay private until the scored runs are done; the fixed order and its fingerprints are published
+runs/*
+!runs/order.json

@@ -1,0 +1,36 @@
+{
+  "seed": 20261210,
+  "fixed_at": "2026-12-10T20:10:10+00:00",
+  "sha256": {
+    "PROTOCOL.md": "5fd20920ce75a2bccedc5cad66455f6260d5179902e9029084ce95162fa9af23",
+    "ground-truth.json": "097f260e7a2e4eec84b34c7cd2a1d97861542baf0458c4645d5b0357b75b991f",
+    "run_bench.py": "25c27e86929b2addd045c69743382eed43e5697c4d36e3f45ab65618a8c3dc94",
+    "analyze.py": "0b897b7ed5b2a47ea0a1a0bc50f7955d697e38d9966a1d05264b66a144ec0f29"
+  },
+  "triplets": [
+    {
+      "q": "q2",
+      "n": 3
+    },
+    {
+      "q": "q1",
+      "n": 1
+    },
+    {
+      "q": "q1",
+      "n": 2
+    },
+    {
+      "q": "q2",
+      "n": 1
+    },
+    {
+      "q": "q1",
+      "n": 3
+    },
+    {
+      "q": "q2",
+      "n": 2
+    }
+  ]
+}
