@@ -3467,14 +3467,49 @@ def appendix_divider(c, spec, slide, page_no, pages=None):
     tw = G["slide_w"] - tx - m
     back = [s for s in spec.raw["slides"] if s["role"] == "backup"]
     top = 1.0
-    rh = min(0.55, (G["slide_h"] - 1.6 - top) / max(1, len(back)))
-    c.text(tx, top - 0.45, tw, 0.35, "Contents", size=S["header"], bold=True, color=t["title"])
-    for i, s in enumerate(back):
-        yy = top + i * rh
-        c.text(tx, yy, tw - 0.9, rh, (s.get("lead_message") or {}).get("text", ""), size=S["body"], color=t["text"], anchor="m", line_spacing=1.0)
-        if pages and s["id"] in pages:
-            c.text(tx + tw - 0.8, yy, 0.8, rh, f"p. {pages[s['id']]}", size=S["label"] + 1, color=t["muted"], anchor="m", align="r")
-        c.line(tx, yy + rh, tx + tw, yy + rh, color=t["rule"])
+    if len(back) > 10:
+        # A comprehensive deck's appendix can run to well over a hundred pages: list it by section with page ranges
+        slides_by_id = {s["id"]: s for s in spec.raw["slides"]}
+        sec_title = {sc["id"]: sc.get("tracker_label") or sc.get("title") for sc in spec.raw.get("sections") or []}
+        node_sec = {sc.get("tree_node"): sc["id"] for sc in spec.raw.get("sections") or [] if sc.get("tree_node")}
+        parent = {n["id"]: n.get("parent") for n in spec.raw.get("issue_tree") or []}
+
+        def group_of(s):
+            sid = s.get("section_id") or (slides_by_id.get(s.get("backup_of")) or {}).get("section_id")
+            if not sid:
+                nodes = s.get("tree_node") if isinstance(s.get("tree_node"), list) else [s.get("tree_node")]
+                for n in nodes:
+                    while n and n not in node_sec:
+                        n = parent.get(n)
+                    if n:
+                        sid = node_sec[n]
+                        break
+            return sec_title.get(sid) or "Other analyses"
+        groups = []
+        for s in back:
+            g = group_of(s)
+            if groups and groups[-1][0] == g:
+                groups[-1][1].append(s)
+            else:
+                groups.append((g, [s]))
+        rh = min(0.55, (G["slide_h"] - 1.6 - top) / max(1, len(groups)))
+        c.text(tx, top - 0.45, tw, 0.35, f"Contents · {len(back)} pages", size=S["header"], bold=True, color=t["title"])
+        for i, (g, ss) in enumerate(groups):
+            yy = top + i * rh
+            c.text(tx, yy, tw - 1.6, rh, f"{g} ({len(ss)} page{'s' if len(ss) > 1 else ''})", size=S["body"], color=t["text"], anchor="m", line_spacing=1.0)
+            if pages and ss[0]["id"] in pages:
+                a, b = pages[ss[0]["id"]], pages.get(ss[-1]["id"], pages[ss[0]["id"]])
+                c.text(tx + tw - 1.5, yy, 1.5, rh, f"pp. {a}–{b}" if b != a else f"p. {a}", size=S["label"] + 1, color=t["muted"], anchor="m", align="r")
+            c.line(tx, yy + rh, tx + tw, yy + rh, color=t["rule"])
+    else:
+        rh = min(0.55, (G["slide_h"] - 1.6 - top) / max(1, len(back)))
+        c.text(tx, top - 0.45, tw, 0.35, "Contents", size=S["header"], bold=True, color=t["title"])
+        for i, s in enumerate(back):
+            yy = top + i * rh
+            c.text(tx, yy, tw - 0.9, rh, (s.get("lead_message") or {}).get("text", ""), size=S["body"], color=t["text"], anchor="m", line_spacing=1.0)
+            if pages and s["id"] in pages:
+                c.text(tx + tw - 0.8, yy, 0.8, rh, f"p. {pages[s['id']]}", size=S["label"] + 1, color=t["muted"], anchor="m", align="r")
+            c.line(tx, yy + rh, tx + tw, yy + rh, color=t["rule"])
     c.text(G["slide_w"] - m - 0.5, G["source_top"], 0.5, G["line_h"], str(page_no), size=S["source"], color=t["muted"], align="r")
 
 

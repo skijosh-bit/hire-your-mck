@@ -176,6 +176,29 @@ expect("lp01_numbering", h, "LP-01", "fail", contains="numbered")
 h = check(with_loop([ok_round, final, dict(final, n=3), dict(final, n=4)], budget=2), "lp03_over_budget")
 expect("lp03_over_budget", h, "LP-03", "warn", contains="budget of 2")
 
+# ---- CV rules: never cut the analysis short (comprehensive decks only) ---------------------------
+s = copy.deepcopy(BASE_DEEP)
+h = check(s, "cv_not_comprehensive")
+for r in ("CV-01", "CV-02", "CV-03", "CV-04"):
+    expect("cv_not_comprehensive", h, r, "fail", present=False)
+    expect("cv_not_comprehensive", h, r, "warn", present=False)
+s["meta"]["depth"] = "comprehensive"
+s["data_points"].append({"id": "orph1", "slide_id": s["data_points"][0]["slide_id"], "label": "Gathered and never shown",
+                         "value": 987654, "unit": "firms", "period": "2025", "source_id": s["data_points"][0]["source_id"],
+                         "excerpt": "987,654 firms", "locator": "test"})
+s["research"] = {"unlogged_reason": "test deck built before search logging existed",
+                 "frames": [{"id": "fu", "question": "How does adoption differ by region?", "units": ["Atlantis"], "fixed_at": "2026-12-10T00:00:00Z"}]}
+leaf = next(n for n in s["issue_tree"] if n.get("parent") and not any(m.get("parent") == n["id"] for m in s["issue_tree"]))
+for sl in s["slides"]:
+    tn = sl.get("tree_node")
+    if tn == leaf["id"] or (isinstance(tn, list) and leaf["id"] in tn):
+        sl.pop("tree_node")
+h = check(s, "cv_comprehensive")
+expect("cv_comprehensive", h, "CV-01", "fail", contains="orph1")
+expect("cv_comprehensive", h, "CV-02", "fail", contains=leaf["id"])
+expect("cv_comprehensive", h, "CV-04", "warn", contains="Atlantis")
+expect("cv_comprehensive", h, "L-01", "warn", present=False)
+
 # ---- clean examples stay clean --------------------------------------------------------------------
 for ex in sorted((ROOT / "renderer/examples").glob("*.json")):
     r = subprocess.run([sys.executable, "-B", str(CHECK), str(ex)], capture_output=True, text=True)

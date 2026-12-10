@@ -371,6 +371,76 @@ def run(spec, out, spec_path, value_in_excerpt):
         if filled_deck and no_verdict:
             out("LP-04", "warn", f"hypothesis(es) {', '.join(no_verdict[:8])} ended the loop without a verdict; record inconclusive if that is the answer")
 
+    # ---- CV: coverage, never cut the analysis short (comprehensive decks) ----------------------
+    depth = (spec.get("meta") or {}).get("depth")
+    if depth == "comprehensive" and mode in (DEEP, FULL):
+        level = "fail"
+        slides_all = spec.get("slides", [])
+
+        def _refs(o, acc):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == "data_ref" and isinstance(v, str):
+                        acc.add(v)
+                    elif k in ("data_refs", "derived_from") and isinstance(v, list):
+                        acc.update(x for x in v if isinstance(x, str))
+                    else:
+                        _refs(v, acc)
+            elif isinstance(o, list):
+                for v in o:
+                    _refs(v, acc)
+
+        def _strings(o, acc):
+            if isinstance(o, str):
+                acc.append(o)
+            elif isinstance(o, dict):
+                for v in o.values():
+                    _strings(v, acc)
+            elif isinstance(o, list):
+                for v in o:
+                    _strings(v, acc)
+        shown = set()
+        _refs(slides_all, shown)
+        _refs(spec.get("storyline") or {}, shown)
+        stack = list(shown)
+        while stack:
+            d = dps.get(stack.pop())
+            if not d:
+                continue
+            nxt = set(d.get("derived_from") or [])
+            if d.get("calc"):
+                nxt |= {t for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9._-]*", d["calc"]) if t in dps}
+            for x in nxt - shown:
+                shown.add(x)
+                stack.append(x)
+        texts = []
+        _strings(slides_all, texts)
+        _strings(spec.get("storyline") or {}, texts)
+        corpus = " \n ".join(texts)
+        unshown = [i for i, d in dps.items() if i not in shown and not (isinstance(d.get("value"), (int, float))
+                   and value_in_excerpt(d["value"], d.get("unit", ""), corpus))]
+        if unshown:
+            out("CV-01", level, f"{len(unshown)} data point(s) gathered but on no slide ({', '.join(unshown[:8])}{'…' if len(unshown) > 8 else ''}); "
+                "never cut the analysis: show each in the main story or the appendix")
+        on_slide = set()
+        for s in slides_all:
+            on_slide |= set(s.get("tree_node") if isinstance(s.get("tree_node"), list) else [s.get("tree_node")])
+        parents = {n.get("parent") for n in tree.values()}
+        leaves = [i for i, n in tree.items() if i not in parents and i not in cut]
+        missing = [i for i in leaves if i not in on_slide]
+        if missing:
+            out("CV-02", level, f"hypothesis(es) {', '.join(missing[:8])} have no slide; every hypothesis tested, refuted ones included, "
+                "gets its evidence on a slide (main story or appendix)")
+        for f in spec.get("frameworks_scan") or []:
+            if f.get("applies") and not f.get("node_ids"):
+                out("CV-03", "warn", f"framework '{f['framework']}' applies but names no node; give its analysis a node and a slide")
+        low = corpus.lower()
+        for fr in (research.get("frames") or []):
+            gone = [u for u in fr.get("units") or [] if u.lower() not in low]
+            if gone:
+                out("CV-04", "warn", f"frame {fr['id']}: unit(s) {', '.join(gone[:6])} were researched but appear on no slide; "
+                    "show every unit compared, in the appendix if not in the main story")
+
     # ---- Q-06 corroborate without the value ---------------------------------------------------
     for d in dps.values():
         for c in d.get("corroboration") or []:

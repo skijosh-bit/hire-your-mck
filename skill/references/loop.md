@@ -32,6 +32,8 @@ Stop when one of these holds, and record which in `loop.stop_reason`:
 
 A round that changes nothing and finds nothing new is not progress. If two rounds in a row change no verdict while must-fix items stay open, the partner must say what is blocking (missing data, a question only the user can answer) and the loop asks the user rather than searching again.
 
+A round never stops, and a hypothesis is never dropped, because the deck would get long: length follows the analysis (CV rules in `principles.md`).
+
 ## After the loop
 
 Only now write the storyline (Step 3 of `SKILL.md`, Step 6 of `deep-deck.md`): the governing thought is the last one-day answer; the titles state the verdicts; nothing refuted survives as a title; inconclusive hypotheses are said to be inconclusive. Then the decision audit (Step 3b) tests the recommendation itself.

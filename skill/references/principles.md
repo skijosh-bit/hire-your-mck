@@ -102,6 +102,16 @@ The user knows the question, what they already believe and what data they hold; 
 - **K-06 Gaps become a project questionnaire.** Data the inventory can still get, how each key number is produced, and which way cause runs become questions to a role (`questionnaire`). QA (`deck_deep`): warn when an obtainable inventory entry has no question; fail on unknown ids.
 - **K-07 The client's colours, readable.** `meta.brand` sets the deck's primary and accent colours from the client's brand; the renderer darkens a colour below 4.5:1 (text) or 3:1 (highlights) on white. QA: warn when it had to, so the deck is checked for still looking like the client.
 
+## CV · Coverage: never cut the analysis short
+
+A deck is as long as its analysis. The main story stays tight; nothing the research produced is dropped to keep the deck short, and nothing is added to make it long. In a comprehensive deck (`meta.depth: comprehensive`) the checker holds the deck to that.
+
+- **CV-01 Every data point gathered is shown.** On a slide (main story or appendix), as an input of a shown calculation, or written in a slide's text. QA (comprehensive): fail on any that is not.
+- **CV-02 Every hypothesis tested has a slide,** the refuted and inconclusive ones included: what was ruled out is part of the answer. QA (comprehensive): fail on a kept leaf of the issue tree that no slide carries.
+- **CV-03 Every framework applied is carried.** QA (comprehensive): warn when an applied framework names no issue-tree node.
+- **CV-04 Every unit compared appears.** Each market, segment or competitor a research frame covered is shown, in the appendix if not in the main story. QA (comprehensive): warn on a unit that appears on no slide.
+- In a comprehensive deep deck, L-01 checks the main story (30–60 slides before the appendix), not the whole deck, and L-03 allows the appendix to be most of the deck. The appendix contents page groups a long appendix by section with page ranges.
+
 ## LP · The research loop
 
 Hypotheses are tested round after round, with a partner reviewing each round, and the story is written only when the answer stops moving. How to run it: `loop.md` and `partner.md`.

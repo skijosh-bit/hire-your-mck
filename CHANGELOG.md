@@ -21,6 +21,7 @@ This fork is based on [hire-your-mck](https://github.com/brianlee0113/hire-your-
 - **Framework library** (`references/frameworks.md`):
   - strategy frameworks, analysis tools, statistics and financial analysis, each mapped to a slide type, with its inputs, steps and pitfalls
   - chart selection for the common consulting chart names, and what is not drawn yet
+- **Depth** (`meta.depth`): comprehensive (default recommendation), full or focused. A comprehensive deck keeps a main story of 30–60 slides and puts every other analysis in the appendix with no page limit; length follows the analysis, never a target. Coverage rules CV-01 to CV-04 fail a comprehensive deck that drops a data point or a hypothesis and warn on an applied framework or a compared unit left out. L-01 and L-03 follow the depth. The appendix contents page groups a long appendix by section with page ranges.
 - **Client colours** (`meta.brand`): the client's primary and accent colours over any theme, darkened only where contrast on white would be too low.
 - **Workbook sheets:** Intake, Iterations and Searches.
 - **Checker rules:**

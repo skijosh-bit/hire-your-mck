@@ -23,6 +23,7 @@ The spec is one JSON file (schema: `scripts/storyline.schema.json`, JSON Schema 
 - `next_steps[]`: `{action, owner, timing}`, 3–5 items. Shown on the end page.
 - `meta.theme`: `navy` (default), `crimson`, `forest`, `mono`, `vivid`, `slate`, `terracotta`. `meta.font_pair` overrides the theme's fonts (`georgia-arial` default, `aptos-serif-aptos`, `arial`, `calibri`, `aptos`).
 - Never put a firm's name in `company_name`; use the user's company.
+- `meta.depth` (CV): `comprehensive` (a tight main story and every analysis in the appendix, no page limit), `full` (up to about 60 slides) or `focused` (30–40). Unset behaves as `full`.
 - `meta.brand` (K-07): the client's colours, `{"name": "...", "primary": "#5B2A86", "accent": "#C8102E", "source": "brand guide p. 4"}`. Primary colours titles and dark fills, accent the highlights and big numbers; other bars and the sidebar become tints of the primary. The renderer darkens a colour that would not read on white and `check.py` warns when it did.
 
 ### Intake (`deck_detailed`, `deck_deep`)
@@ -74,6 +75,18 @@ The spec is one JSON file (schema: `scripts/storyline.schema.json`, JSON Schema 
 - `figure_ok`: on a search whose figure is not a guessed answer (a product code, a form number, a size band that defines the population), say why; Q-02 then passes it.
 - `unlogged_reason`: only when no tool could log the searches, or for a deck built before logging existed. Never copy it from an example.
 - `corroboration[].search_id` names the search that found a second source (Q-06).
+
+### Large decks: slide families in code
+
+A comprehensive deck often repeats one exhibit for each unit (every market, segment, competitor or specification). Write those slides with a short script rather than by hand, so they stay identical in shape and only the data changes (A-10):
+
+```python
+for i, unit in enumerate(units, start=1):
+    spec["slides"].append({"id": f"b2u{i}", "role": "backup", "status": "filled", "tree_node": "n2a",
+        "archetype": "bar-ranking", "lead_message": {"text": title_for(unit)}, "body": chart_for(unit)})
+```
+
+Each generated slide still follows every rule: its own action title stating what that unit's data shows, sourced data points, a unit line. Run `check.py` after generating, as for any spec.
 
 ### Research loop (`deck_detailed`, `deck_deep`; LP-01–LP-04)
 
@@ -399,6 +412,8 @@ The sidebar itself alternates two looks in deck order: a tinted `box` and an `op
 | S3 navigation in a deck with fewer than 10 content slides; section dividers and agenda trackers mixed in one deck | warn |
 | Q-01 web sources with no search log and no `unlogged_reason` (`deck_deep`); search without a query, naming unknown data points or frames; Q-02 query containing a deck value; Q-05 workplan naming an unknown frame; Q-06 corroboration search containing the value or unknown | fail |
 | Q-01 no search log (other modes), `unlogged_reason` while a log file exists, web source in no logged search; Q-02 other figure in a query; Q-03 conclusion in a query or frame question; Q-04 template not run for every unit, framed search matching no template; Q-05 frame fixed after its first search, leaf without a frame; Q-06 corroboration without `search_id` (`deck_deep`) | warn |
+| CV-01 data point on no slide, CV-02 hypothesis with no slide (`meta.depth` comprehensive) | fail |
+| CV-03 applied framework with no node, CV-04 unit compared on no slide (comprehensive) | warn |
 | LP-01 filled deck with no recorded rounds (`deck_deep`), rounds out of order; LP-02 partner says go with a must item open; LP-03 no `stop_reason`, or converged while the last round changed verdicts or left must items open; LP-04 rounds naming unknown nodes | fail |
 | LP-01 no recorded rounds (`deck_detailed`); LP-02 deep-deck round with fewer than two reviewers; LP-03 budget overrun without `extended_by`, stopped with must items open, budget reason before the budget ran out; LP-04 leaf without a verdict after the loop | warn |
 | K-01 no key questions, K-03 no data inventory (`deck_deep`; unless `intake.declined`); K-02 unknown node; K-03 workplan naming an unknown inventory entry; K-04, K-05, K-06 unknown ids | fail |

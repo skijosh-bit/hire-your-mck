@@ -1092,8 +1092,13 @@ if spec["mode"] == "deck_deep":
         if slides[ls].get("tree_node"):
             out("L-01", "warn", f"lead slide {ls} carries a tree_node; it indexes the section, it does not prove one leaf", ls)
     n_all = len(order)
-    if not 30 <= n_all <= 60:
-        out("L-01", "warn", f"deck_deep has {n_all} slides; aim for 30–40 (up to 60)")
+    depth = (spec.get("meta") or {}).get("depth")
+    n_main = sum(1 for s in order if s["role"] not in ("backup", "appendix_divider"))
+    if depth == "comprehensive":  # the main story stays tight; the appendix holds every analysis and has no page limit (CV rules)
+        if not 30 <= n_main <= 60:
+            out("L-01", "warn", f"the main story runs {n_main} slides before the appendix; keep it to 30–60 and move the rest to the appendix")
+    elif not 30 <= n_all <= 60:
+        out("L-01", "warn", f"deck_deep has {n_all} slides; aim for 30–40 (up to 60), or set meta.depth to comprehensive")
     # L-02: long sections split into sub-sections
     sec_of = {}
     cur = None
@@ -1115,6 +1120,8 @@ if spec["mode"] == "deck_deep":
     n_back = sum(1 for s in order if s["role"] == "backup")
     share = n_back / n_all if n_all else 0
     hi = 0.55 if dt == "policy_analysis" else 0.30
+    if depth == "comprehensive":
+        hi = 0.95  # never cut the analysis short: the appendix may be most of the deck
     lo = 0 if dt == "research_report" else 0.15
     if not lo <= share <= hi:
         out("L-03", "warn", f"appendix is {share:.0%} of the deck ({n_back} of {n_all}); a {dt.replace('_', ' ')} runs {lo:.0%}–{hi:.0%}")

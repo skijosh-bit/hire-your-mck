@@ -70,7 +70,8 @@ Ask these together, as multiple choice, in this option order:
 2. **Your material:** I have research or files to share (upload or paste next) · I already pasted it · no material: search the web · no material: leave data as placeholders.
 3. **Audience and decision:** 2–3 likely options for this topic (e.g. "CEO: approve or reject", "Board: update", "Team: align on a plan").
 4. **Look:** for a named client, "the client's colours" first and recommended (`references/intake.md`, section 4); otherwise the themes in `references/style.md`, each with a 3–5 word description — `navy` (Recommended: deep navy, one blue accent) · `crimson` (charcoal, one red) · `forest` (deep green) · `mono` (black and white, prints well) · `vivid` (startup pitch, violet and coral) · `slate` (steel blue and amber) · `terracotta` (warm earth). If the tool caps options at four, show navy, mono, vivid and slate, and let the user type another.
-5. **Data you have or could get** (`deck_detailed`, `deck_deep`): a multi-select of the categories in `references/intake.md` (systems of record, marketing and web, finance, documents, people, paid tools, could be obtained).
+5. **Depth** (`deck_detailed`, `deck_deep`; `meta.depth`): Comprehensive: a tight main story, and every analysis the research produces kept in the appendix, however long that is (Recommended) · Full: up to about 60 slides · Focused: the main story only. Length follows the analysis: nothing is padded to reach a page count and nothing is cut to fit one.
+6. **Data you have or could get** (`deck_detailed`, `deck_deep`): a multi-select of the categories in `references/intake.md` (systems of record, marketing and web, finance, documents, people, paid tools, could be obtained).
 
 Then, in the same message, run the **intake** (`references/intake.md`; skip only what the first message already answered). Push for it, because it is the one input no search can replace, and say so in a line:
 - the **primary question** and 2–5 **secondary questions**, with your drafts to edit;
@@ -144,6 +145,8 @@ Say how many numbers have no source and which ones, then ask one multiple-choice
 
 ### Step 4 · Write the spec
 Follow `references/spec-guide.md` and the examples. The rules that most often go wrong:
+
+- **Never cut the analysis short (CV, `references/principles.md`).** Every data point gathered, every hypothesis tested (the refuted and inconclusive ones too), every framework applied and every unit compared goes into the deck: the main story carries what the decision needs, and the appendix carries the rest in section order, with no page limit in a comprehensive deck. The appendix is where the full analysis lives, not where it goes to die: each page is as rigorous as a main-story page. For a large deck, build repeating slide families in code (`references/spec-guide.md`, Large decks).
 
 - **Fill the body with evidence, not filler.** Target 600–1,100 characters per content slide (charts ≥ 300). Boxes get 3–5 bullets.
 - **Never repeat on a slide what the exhibit already shows (B-05).** A sidebar interprets the chart: bold lead-in bullets that read each highlighted bar, segment or period (`"**Pricing first:** the largest step, and it needs no capital"`).

@@ -206,6 +206,14 @@
               "description": "Where the colours came from: brand guide, logo, website stylesheet, or the user."
             }
           }
+        },
+        "depth": {
+          "enum": [
+            "focused",
+            "full",
+            "comprehensive"
+          ],
+          "description": "How much of the analysis the deck carries (CV-01–CV-05, intake.md). focused: 30–40 slides; full: up to 60; comprehensive: a main story of 30–60 slides and an appendix with every analysis, no page limit. Unset behaves as full."
         }
       }
     },
