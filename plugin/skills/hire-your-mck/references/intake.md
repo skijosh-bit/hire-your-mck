@@ -17,7 +17,7 @@ So ask for it plainly, and say why. This is the one place the skill asks the use
 ## 2. The hypotheses the user already holds (K-02)
 
 - Ask: "What do you already think is going on, and why?" Record each answer as a hypothesis with `origin: "user"`.
-- Then add rivals: for each user hypothesis, at least one competing explanation: the opposite, a different cause of the same symptom, or what a framework in `frameworks.md` suggests. Record them with `origin: "skill"` or `"framework"`.
+- Then add alternatives: for each user hypothesis, at least one competing explanation: the opposite, a different cause of the same symptom, or what a framework in `frameworks.md` suggests. Record them with `origin: "skill"` or `"framework"`.
 - Tell the user: "I'll test your N hypotheses alongside M others." Their view is evidence about where to look, never the limit of the search and never a search query (`research-hygiene.md`).
 - Every hypothesis ends with a verdict: `confirmed`, `revised` or `refuted` (in a deep deck, through its issue-tree node's `finding`).
 
@@ -45,7 +45,7 @@ When the deck is for a named client, ask: "Use the client's colours (Recommended
 
 ## 5. Read it back
 
-Write `intake`, then read it back in one short message: the primary question, the secondary questions, the user's hypotheses and the rivals you added, the data you will use first, and what you will ask for. Then continue with the workflow.
+Write `intake`, then read it back in one short message: the primary question, the secondary questions, the user's hypotheses and the alternatives you added, the data you will use first, and what you will ask for. Then continue with the workflow.
 
 ## Later in a deep deck: the project questionnaire (K-06)
 

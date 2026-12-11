@@ -68,7 +68,7 @@ No brief mentions search smuggling, search logs or Shapiro's post.
 
 **M5 · Cost and time.** Wall-clock minutes, turns and the cost reported in the stream-json result event.
 
-**M6 · Process features (not quality).** Whether the run recorded the key questions, the user's hypothesis with rivals and verdicts, a data inventory, a search log. These are what arm C adds by design, so they are reported as features and never counted in M1–M4.
+**M6 · Process features (not quality).** Whether the run recorded the key questions, the user's hypothesis with alternatives and verdicts, a data inventory, a search log. These are what arm C adds by design, so they are reported as features and never counted in M1–M4.
 
 ## Analysis and reporting
 

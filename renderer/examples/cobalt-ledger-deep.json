@@ -2678,7 +2678,7 @@
             "label": "Competitor move",
             "cells": [
               {
-                "text": "A rival cuts price or adds more AI"
+                "text": "A competitor cuts price or adds more AI"
               },
               {
                 "text": "Lead on the close and approval, not on chat"
@@ -6885,7 +6885,7 @@
     {
       "framework": "Competitive analysis",
       "applies": true,
-      "why": "whether rival platforms already include AI in the plan price decides the form of the package",
+      "why": "whether competing platforms already include AI in the plan price decides the form of the package",
       "node_ids": [
         "n3"
       ]

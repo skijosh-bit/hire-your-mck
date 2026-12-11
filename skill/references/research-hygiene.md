@@ -19,7 +19,7 @@ What his experiment found (11 models, 1,075 runs, 13,248 searches, one question 
 | Where the skill takes a stance before the data | The guard |
 |---|---|
 | The storyline (or the ghost deck in `deck_deep`) is approved before any data work, with titles written as conclusions to prove | Titles are for slides. Searches come from the **research frame**: a neutral question and search templates written before any data is pulled (Q-05) |
-| The user's hypotheses at intake | They go into the tree beside rivals the skill adds (K-02); none of them is ever a query |
+| The user's hypotheses at intake | They go into the tree beside alternatives the skill adds (K-02); none of them is ever a query |
 | Second-source checks (V-06) | Search for the measure from another publisher, then compare; the value never goes into the query (Q-06) |
 | The decision audit argues against the recommendation with the same evidence | The audit may search too, under the same rules, for what would break the answer |
 | Deep decks run many searches, often in subagents | Every search is logged (Q-01), by the plugin hook in Claude Code, by hand elsewhere |

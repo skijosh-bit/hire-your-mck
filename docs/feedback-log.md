@@ -138,7 +138,7 @@ Source: Dan Shapiro's "search smuggling" (December 2026). Citation checks (V-01 
 | R6-3 | Nothing keeps units compared on one exhibit to the same search terms | Q-04, Q-05 | `research.frames` (neutral question, population, units, templates, `fixed_at`), workplan `frame` |
 | R6-4 | A second source can be found by searching for the value itself | Q-06 | `corroboration.search_id`; deep-deck second pass |
 | R6-5 | The user's questions, hypotheses and data are not asked for before the research | K-01–K-03 | `intake` (key questions, hypotheses with origin and verdict, data inventory); Checkpoint 1 pushes for them; Intake sheet |
-| R6-6 | The user's hypotheses risk becoming the only ones tested | K-02 | rivals at least as many as the user's; every hypothesis gets a verdict |
+| R6-6 | The user's hypotheses risk becoming the only ones tested | K-02 | alternatives at least as many as the user's; every hypothesis gets a verdict |
 | R6-7 | The issue tree was the only starting point | K-04, K-05, K-06 | deep-deck Steps 0 (issue identification and analysis, framework scan), 4 (issue analysis worksheet), 4b (project questionnaire); `issues`, `frameworks_scan`, `questionnaire`; `frameworks.md` |
 | R6-8 | Client decks in our colours, not the client's | K-07 | `meta.brand`; `tokens.brand_tokens` darkens a colour below 4.5:1 (text) or 3:1 (highlights) |
 
@@ -152,9 +152,9 @@ Feedback (fork owner): the README said "the storyline is approved before any dat
 
 | # | Change | Where |
 |---|---|---|
-| R7-1 | Standard mode reordered: Step 1 issue map and workplan (hypotheses with rivals, `kill_if`, dummy exhibits titled as questions, research frames); Checkpoint 2 approves the map, not a storyline; Step 2 the research loop; Step 3 storyline from the verdicts; Step 3b decision audit; Checkpoint 3 approves the storyline | SKILL.src.md; later steps renumbered 4–6, cross-references updated |
+| R7-1 | Standard mode reordered: Step 1 issue map and workplan (hypotheses with alternatives, `kill_if`, dummy exhibits titled as questions, research frames); Checkpoint 2 approves the map, not a storyline; Step 2 the research loop; Step 3 storyline from the verdicts; Step 3b decision audit; Checkpoint 3 approves the storyline | SKILL.src.md; later steps renumbered 4–6, cross-references updated |
 | R7-2 | The loop: Plan → Gather → Test → Partner review → Refine, every open hypothesis per round; stops on convergence (no verdict change, partner go, no open must-fix), budget (3, or 5 for large or deep work; user can extend) or the user | references/loop.md; `loop`, `iterations`; LP-01–LP-04 in check_research.py |
-| R7-3 | The AI partner: a separate agent that judges each round with the owner's first-principles questions (so what, strongest rival, symptom or cause, how a number is produced, direction of cause, same yardstick, what would flip the decision, was the search fair, is it converging); deep decks use a two-reviewer panel (evidence, decision), after Karpathy's LLM Council | references/partner.md |
+| R7-3 | The AI partner: a separate agent that judges each round with the owner's first-principles questions (so what, strongest alternative, symptom or cause, how a number is produced, direction of cause, same yardstick, what would flip the decision, was the search fair, is it converging); deep decks use a two-reviewer panel (evidence, decision), after Karpathy's LLM Council | references/partner.md |
 | R7-4 | Deep decks: ghost titles are questions until the verdicts; the analysis step is the loop with the panel; synthesis only after the loop stops | references/deep-deck.md |
 | R7-5 | Findings carry `confidence`, `would_change`, `round` and may be `inconclusive` | schema |
 | R7-6 | Workbook Iterations sheet: rounds, verdict changes, partner must-fix items, the one-day answer per round, where each hypothesis ended | renderer/xlsx_render.py |

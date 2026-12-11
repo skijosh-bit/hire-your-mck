@@ -37,7 +37,7 @@ def expect(name, hits, rule, status, present=True, contains=None):
     found = [h for h in hits if h[1] == rule and h[0] == status and (contains is None or contains in h[2])]
     if bool(found) != present:
         failures.append(f"{name}: expected {rule} {status}{' containing ' + repr(contains) if contains else ''} "
-                        f"{'to fire' if present else 'not to fire'}; got: " + " | ".join(h[2][:120] for h in hits if h[1][0] in "KQ"))
+                        f"{'to fire' if present else 'not to fire'}; got: " + " | ".join(h[2][:120] for h in hits if h[1][0] in "KQCLW"))
 
 
 def with_log(base, entries, frames=None):
@@ -119,14 +119,23 @@ expect("k_declined", h, "K-01", "fail", present=False); expect("k_declined", h, 
 s = copy.deepcopy(BASE_FULL)
 s["intake"]["hypotheses"] = [{"id": "h1", "text": "Small firms wait because AI is too expensive", "origin": "user"},
                              {"id": "h2", "text": "Small firms wait until their accountant adopts AI", "origin": "user"}]
-expect("k02_no_rivals", check(s, "k02_no_rivals"), "K-02", "warn", contains="rival")
+expect("k02_no_alternatives", check(s, "k02_no_alternatives"), "K-02", "warn", contains="alternative")
 s["intake"]["hypotheses"] += [{"id": "h3", "text": "Small firms wait because they cannot see where AI fits", "origin": "skill",
                                "verdict": "confirmed"},
                               {"id": "h4", "text": "Small firms wait because their software has no AI yet", "origin": "framework",
                                "verdict": "revised"}]
-h = check(s, "k02_rivals")
-expect("k02_rivals", h, "K-02", "warn", present=False, contains="rival")
-expect("k02_rivals", h, "K-02", "warn", contains="no verdict")
+h = check(s, "k02_alternatives")
+expect("k02_alternatives", h, "K-02", "warn", present=False, contains="alternative")
+expect("k02_alternatives", h, "K-02", "warn", contains="no verdict")
+# ---- W-01 competitors, not rivals --------------------------------------------------------------
+expect("w01_clean", check(BASE_FULL, "w01_clean"), "W-01", "fail", present=False)
+s = copy.deepcopy(BASE_FULL)
+c = next(x for x in s["slides"] if x.get("role") == "content")
+c["speaker_notes"] = "Two rivals cut price; rivalry is rising. Arrival times are flat."
+h = check(s, "w01_rivals")
+expect("w01_rivals", h, "W-01", "fail", contains="'rivals' → 'competitors'")
+expect("w01_rivals", h, "W-01", "fail", contains="'rivalry' → 'competition'")
+expect("w01_rivals", h, "W-01", "fail", contains="arrival", present=False)
 s = copy.deepcopy(BASE_FULL); s["meta"]["brand"] = {"primary": "#0B3D91", "accent": "#FFD700"}
 h = check(s, "k07_light_accent")
 expect("k07_light_accent", h, "K-07", "warn", contains="accent")
@@ -153,7 +162,7 @@ def with_loop(rounds, stop="converged", budget=3):
          "finding": {"verdict": "confirmed", "confidence": "high", "note": "survey", "would_change": "a newer survey wave"}},
         {"id": "n2", "code": "2", "hypothesis": "Price is what holds small firms back", "origin": "user",
          "finding": {"verdict": "refuted", "confidence": "medium", "note": "fit, not price", "would_change": "a price test"}},
-        {"id": "n3", "code": "3", "hypothesis": "Rival platforms already include AI in the plan price", "origin": "framework",
+        {"id": "n3", "code": "3", "hypothesis": "Competing platforms already include AI in the plan price", "origin": "framework",
          "finding": {"verdict": "confirmed", "confidence": "high", "note": "pricing pages", "would_change": "a separate AI fee"}}]
     s["loop"] = {"budget": budget, "stop_reason": stop}
     s["iterations"] = rounds
@@ -161,7 +170,7 @@ def with_loop(rounds, stop="converged", budget=3):
 
 
 ok_round = {"n": 1, "worked": ["n1", "n2"], "searches": 5, "verdict_changes": [{"node_id": "n2", "from": "open", "to": "refuted"}],
-            "partner": {"go": False, "must": [{"item": "test the fit rival", "status": "done"}]}}
+            "partner": {"go": False, "must": [{"item": "test the fit alternative", "status": "done"}]}}
 final = {"n": 2, "worked": ["n1"], "searches": 2, "verdict_changes": [], "partner": {"go": True, "must": []}}
 h = check(with_loop([ok_round, final]), "lp_clean")
 for r in ("LP-01", "LP-02", "LP-03", "LP-04", "schema"):

@@ -22,6 +22,10 @@ _PCT = re.compile(r"\b\d+(?:\.\d+)?\s?(?:%|percent\b|per\s?cent\b|pct\b)", re.I)
 _MULT = re.compile(r"\b\d+(?:\.\d+)?\s?(?:x|times)\b", re.I)
 _BARE = re.compile(r"(?<![\w$€£¥₩.,-])\d[\d,]*(?:\.\d+)?(?![\w%.,-])")
 _YEAR = re.compile(r"^(?:19|20)\d\d$")
+_RIVAL = re.compile(r"\brival(?:s|ry|ries|ed|ing)?(?:['’]s?)?(?![\w])", re.I)
+_RIVAL_FIX = {"rival": "competitor", "rivals": "competitors", "rival's": "competitor's", "rivals'": "competitors'",
+              "rivalry": "competition", "rivalries": "competition", "rivaled": "matched", "rivaling": "matching",
+              "rival'": "competitor's"}
 
 # Q-03: a query or frame question that carries a conclusion
 _STOP = {"the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "with", "by", "at", "from", "as", "its", "their",
@@ -145,7 +149,7 @@ def run(spec, out, spec_path, value_in_excerpt):
               [i for i, n in tree.items() if n.get("origin") in ("skill", "framework") and i not in cut and i not in mapped]
     if user_n and len(other_n) < len(user_n):
         out("K-02", "warn", f"{len(user_n)} hypothesis(es) from the user but only {len(other_n)} from the skill or a framework; "
-            "add at least one rival for each, so the user's view is tested and does not set the limits of the search")
+            "add at least one alternative explanation for each, so the user's view is tested and does not set the limits of the search")
     for h in hyps:
         nid = h.get("node_id")
         if nid and nid not in tree:
@@ -458,3 +462,23 @@ def run(spec, out, spec_path, value_in_excerpt):
             if any(value_in_excerpt(d["value"], d.get("unit", ""), t) for t in typed + bare):
                 out("Q-06", "fail", f"{d['id']}: the search that found its second source ({sid}) contains the value itself; "
                     f"search for the measure, then compare: \"{q[:70]}\"", d.get("slide_id"))
+
+    # ---- W-01 competitors, not rivals ---------------------------------------------------------
+    def _texts(o, acc):
+        if isinstance(o, str):
+            acc.append(o)
+        elif isinstance(o, dict):
+            for v in o.values():
+                _texts(v, acc)
+        elif isinstance(o, list):
+            for v in o:
+                _texts(v, acc)
+    places = [(s.get("id"), s) for s in spec.get("slides", [])] + [(None, spec.get("storyline") or {})]
+    for sid, obj in places:
+        acc = []
+        _texts(obj, acc)
+        hits = sorted({m.group(0) for t in acc for m in _RIVAL.finditer(t)}, key=str.lower)
+        if hits:
+            fix = ", ".join(f"'{h}' → '{_RIVAL_FIX.get(h.lower().replace('’', chr(39)), 'competitor')}'" for h in hits)
+            out("W-01", "fail", f"{'storyline' if sid is None else 'slide'} says {fix}; "
+                "call them competitors and the force competition", sid)

@@ -9,7 +9,7 @@ The problem worksheet (`problem` or `intake.key_questions`), the issue tree with
 ## What the partner asks, every round
 
 1. **So what?** What does each finding change about the decision? A finding that changes nothing is parked.
-2. **What is the strongest rival?** Which explanation of the same facts has nobody tested? Name it as a hypothesis.
+2. **What is the strongest alternative?** Which explanation of the same facts has nobody tested? Name it as a hypothesis.
 3. **Symptom or cause?** Is the finding where the problem shows, or what produces it?
 4. **How is this number produced?** For each number the answer rests on, does the team know how the record is created (what an "active customer", a "renewal" or a "return" means in the source)? If not, it is a questionnaire item.
 5. **Which way does cause run?** Could the effect drive the cause (do sales set the advertising budget, rather than advertising driving sales?)?
@@ -22,7 +22,7 @@ The problem worksheet (`problem` or `intake.key_questions`), the issue tree with
 
 ```json
 {"go": false,
- "must": [{"item": "Test the rival: renewals fell because of the onboarding change, not the price", "status": "open"}],
+ "must": [{"item": "Test the alternative: renewals fell because of the onboarding change, not the price", "status": "open"}],
  "should": [{"item": "Second source for the industry renewal rate", "status": "open"}],
  "park": [{"item": "Logo redesign feedback: does not change the pricing decision"}],
  "notes": "Two of four hypotheses rest on one source; the price claim is a symptom until the renewal survey is in."}

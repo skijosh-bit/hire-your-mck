@@ -180,7 +180,7 @@ def _intake_sheet(wb, spec, primary):
         fd = node.get("finding") or {}
         rows.append([h["id"], h["text"], h["origin"], node.get("code") or h.get("node_id"),
                      h.get("verdict") or fd.get("verdict"), h.get("note") or fd.get("note")])
-    _block(ws, "Hypotheses (the user's and the rivals added to test them)", ["Id", "Hypothesis", "Proposed by", "Tree node", "Verdict", "Note"],
+    _block(ws, "Hypotheses (the user's and the alternatives added to test them)", ["Id", "Hypothesis", "Proposed by", "Tree node", "Verdict", "Note"],
            rows, primary, [14, 90, 14, 10, 12, 50])
     rows = [[x["id"], x["name"], x.get("kind"), x["status"], x.get("owner"), x.get("how"), x.get("covers"), x.get("used"), x.get("note")]
             for x in it.get("data_inventory") or []]

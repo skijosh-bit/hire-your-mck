@@ -48,7 +48,7 @@ The spec is one JSON file (schema: `scripts/storyline.schema.json`, JSON Schema 
 ```
 
 - `key_questions.origin`: `user`, `skill` (drafts accepted) or `both`. A user who declines writes nothing; record `"declined": "<what they said>"`.
-- `hypotheses[].origin`: `user`, `skill` or `framework`. Rivals are at least as many as the user's (K-02). In a deep deck `node_id` points at the tree node whose `finding` is the verdict; in other decks set `verdict` here (`confirmed`, `revised`, `refuted`, `untested` with a `note`).
+- `hypotheses[].origin`: `user`, `skill` or `framework`. Alternatives are at least as many as the user's (K-02). In a deep deck `node_id` points at the tree node whose `finding` is the verdict; in other decks set `verdict` here (`confirmed`, `revised`, `refuted`, `untested` with a `note`).
 - `data_inventory[]`: `kind` (`system`, `export`, `account`, `api`, `document`, `people`, `public`, `purchase`, `survey`, `other`), `status` (`have`, `can_get`, `cannot`, `unknown`), `owner` (a role) and `how` for anything not yet in hand, `covers` (topics or node ids), `used`.
 
 ### Research log and frames (Q-01–Q-06)
@@ -98,7 +98,7 @@ Each generated slide still follows every rule: its own action title stating what
   {"n": 1, "worked": ["n1", "n2", "n3"], "searches": 14,
    "verdict_changes": [{"node_id": "n2", "from": "open", "to": "refuted", "why": "renewal rates held flat after the price change"}],
    "partner": {"go": false, "reviewers": ["evidence", "decision"],
-               "must": [{"item": "Test the rival: the onboarding change, not the price", "status": "done", "note": "added as n4"}],
+               "must": [{"item": "Test the alternative: the onboarding change, not the price", "status": "done", "note": "added as n4"}],
                "should": [{"item": "Second source for the industry renewal rate", "status": "open"}],
                "park": [{"item": "Logo redesign feedback"}], "notes": "n1 rests on one source"},
    "refinements": ["added n4 (onboarding)", "questionnaire qq3 on how paused memberships are recorded"],
@@ -413,10 +413,11 @@ The sidebar itself alternates two looks in deck order: a tinted `box` and an `op
 | Q-01 web sources with no search log and no `unlogged_reason` (`deck_deep`); search without a query, naming unknown data points or frames; Q-02 query containing a deck value; Q-05 workplan naming an unknown frame; Q-06 corroboration search containing the value or unknown | fail |
 | Q-01 no search log (other modes), `unlogged_reason` while a log file exists, web source in no logged search; Q-02 other figure in a query; Q-03 conclusion in a query or frame question; Q-04 template not run for every unit, framed search matching no template; Q-05 frame fixed after its first search, leaf without a frame; Q-06 corroboration without `search_id` (`deck_deep`) | warn |
 | CV-01 data point on no slide, CV-02 hypothesis with no slide (`meta.depth` comprehensive) | fail |
+| W-01 "rival", "rivals" or "rivalry" in a slide or the storyline (write competitor, competitors, competition) | fail |
 | CV-03 applied framework with no node, CV-04 unit compared on no slide (comprehensive) | warn |
 | LP-01 filled deck with no recorded rounds (`deck_deep`), rounds out of order; LP-02 partner says go with a must item open; LP-03 no `stop_reason`, or converged while the last round changed verdicts or left must items open; LP-04 rounds naming unknown nodes | fail |
 | LP-01 no recorded rounds (`deck_detailed`); LP-02 deep-deck round with fewer than two reviewers; LP-03 budget overrun without `extended_by`, stopped with must items open, budget reason before the budget ran out; LP-04 leaf without a verdict after the loop | warn |
 | K-01 no key questions, K-03 no data inventory (`deck_deep`; unless `intake.declined`); K-02 unknown node; K-03 workplan naming an unknown inventory entry; K-04, K-05, K-06 unknown ids | fail |
-| K-01 no key questions, K-03 no data inventory (`deck_detailed`), fewer than 2 secondary questions (`deck_deep`); K-02 fewer rivals than user hypotheses, user hypothesis without verdict or tree node; K-03 public sources only, obtainable source without owner or how; K-04 under three frameworks or none applied; K-05 kept issue in no node, merged or out-of-scope issue without reason; K-06 obtainable source no question asks for; K-07 brand colour darkened to read on white | warn |
+| K-01 no key questions, K-03 no data inventory (`deck_detailed`), fewer than 2 secondary questions (`deck_deep`); K-02 fewer alternatives than user hypotheses, user hypothesis without verdict or tree node; K-03 public sources only, obtainable source without owner or how; K-04 under three frameworks or none applied; K-05 kept issue in no node, merged or out-of-scope issue without reason; K-06 obtainable source no question asks for; K-07 brand colour darkened to read on white | warn |
 | A-12 sidebar value rows on more than a third of content slides or on two in a row; B-12 placeholders left in a full deck | warn |
 | A-12 density: thin slide, lone chart, thin sidebar, boxes < 3 bullets, KPI without drivers, one conclusion device > 40% or 3 in a row, table callout without row notes, end page without next steps | warn |

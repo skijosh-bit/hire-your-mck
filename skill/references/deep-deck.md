@@ -33,7 +33,7 @@ Checkpoint 1 asks, in one go (skip what the first message or the brief in `SKILL
 ## Step 2 · Disaggregate
 
 Build the issue tree (`issue_tree`) from the kept issues and the hypotheses. Draft 2–3 trees that cut the problem differently (by customer and product, by value driver, by the decision's conditions, by a framework such as a value-driver tree or the five forces) and recommend one.
-- **The user's hypotheses go in, with rivals beside them** (K-02). Mark each node's `origin`: `user`, `skill` or `framework`. For every user hypothesis, the tree also holds at least one competing explanation; a tree that only arranges the user's views is a checklist, not an investigation.
+- **The user's hypotheses go in, with alternatives beside them** (K-02). Mark each node's `origin`: `user`, `skill` or `framework`. For every user hypothesis, the tree also holds at least one competing explanation; a tree that only arranges the user's views is a checklist, not an investigation.
 - Level 1: 3–5 branches, mutually exclusive and collectively exhaustive. Each becomes one section.
 - Every node is a testable **hypothesis sentence**, never a label: "Mid-market firms will pay for AP automation within two years", not "Demand".
 - Leaves are specific enough that one analysis can confirm or kill them.
@@ -98,4 +98,4 @@ Continue with Steps 4–6 of `SKILL.md`: write the bodies, run `check.py` until 
 4. **Search audit (Q-01–Q-06).** `searchlog.py import spec.json --write`, tag the entries, then read the log the way the verifier reads sources: would these searches have found evidence against the titles? Were any of the user's hypotheses searched for by their own wording? Re-run any frame that was searched unevenly.
 5. Run `check.py` again, then render. The workbook shows every number's grade; grade C numbers get a footnote on their slide. The Intake sheet lists the questions, hypotheses and data; the Searches sheet lists every query.
 
-In the delivery note, add the tree verdicts (how many leaves confirmed, revised, refuted, and how the user's own hypotheses fared against the rivals), the grade count (A/B/C/E) and the number of logged searches next to the sourced-number count.
+In the delivery note, add the tree verdicts (how many leaves confirmed, revised, refuted, and how the user's own hypotheses fared against the alternatives), the grade count (A/B/C/E) and the number of logged searches next to the sourced-number count.

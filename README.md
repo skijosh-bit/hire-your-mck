@@ -24,8 +24,8 @@ Everything that makes the original good is kept: the storyline grammar (governin
 |---|---|---|
 | **Order of work** | Brief → storyline (governing thought, action titles) → you approve the storyline → find the data | Brief → issue map and workplan → you approve the map → research loop → storyline written from the verdicts → you approve the storyline |
 | **Iteration** | One pass of data collection | A **research loop**: every open hypothesis gets researched, given a verdict (confirmed, revised, refuted, inconclusive) and a confidence level, then reviewed; it repeats until the answer stops moving or the round budget is spent |
-| **Review** | One decision audit at the end | An **AI partner** reviews every round as a separate agent ("so what?", strongest untested rival, symptom or cause, how is this number produced, which way does cause run, was the search fair) and returns must-fix items and a go or not-yet; deep decks get a two-reviewer panel. The decision audit stays at the end |
-| **Your input** | Audience, material, look | Also your **primary and secondary questions**, the **hypotheses you already hold** (tested beside at least as many rivals, each ending with a verdict), and **every data source you have or could get** |
+| **Review** | One decision audit at the end | An **AI partner** reviews every round as a separate agent ("so what?", strongest untested alternative, symptom or cause, how is this number produced, which way does cause run, was the search fair) and returns must-fix items and a go or not-yet; deep decks get a two-reviewer panel. The decision audit stays at the end |
+| **Your input** | Audience, material, look | Also your **primary and secondary questions**, the **hypotheses you already hold** (tested beside at least as many alternatives, each ending with a verdict), and **every data source you have or could get** |
 | **Starting point of a deep deck** | Problem definition → issue tree | Issue identification → issue analysis → problem definition → **framework scan** → issue tree → issue analysis worksheet → workplan → **project questionnaire** |
 | **Working titles** | Ghost titles are conclusions to prove | Ghost titles are **questions** until the data answers them |
 | **How sources were found** | Every number checked against its source (V-01 to V-06) | Also **every search on the record** (a plugin hook logs them) and checked for [search smuggling](https://www.danshapiro.com/blog/2026/12/search-smuggling/): no guessed values or conclusions typed into the search box, the same search plan for every market compared, second sources found without the value |
@@ -92,7 +92,7 @@ You are the client and the senior partner. The skill does the work in between, w
 ```mermaid
 flowchart LR
     B([You: the brief]):::you --> C1{{Checkpoint 1<br/>Your questions, hypotheses,<br/>data, audience, look}}:::you
-    C1 --> M[Issue map<br/>Hypotheses + rivals<br/>Analyses, dummy exhibits<br/>Search plans]:::it
+    C1 --> M[Issue map<br/>Hypotheses + alternatives<br/>Analyses, dummy exhibits<br/>Search plans]:::it
     M --> C2{{Checkpoint 2<br/>Approve the issue map<br/>and workplan}}:::you
     C2 --> G[Research round<br/>Gather, test,<br/>verdict per hypothesis]:::it
     G --> P{{AI partner review<br/>must fix, should fix,<br/>go or not yet}}:::it
@@ -110,7 +110,7 @@ flowchart LR
 
 **Issues first, then the research loop, then the story.** A consulting team forms hypotheses early and sketches the exhibits it expects to need, but the story the client sees is written after the analysis, and the answer is revised round by round in between: a rough one-day answer, then refined as the data comes in, with the partner challenging each round. So the skill gets your approval on the issue map and the workplan, not on a storyline. Approving a story before any data commits the research to proving it, which is when AI agents start searching for the answer they expect.
 
-**The loop.** Each round researches every open hypothesis, gives each a verdict (confirmed, revised, refuted or inconclusive) with its confidence, and hands the round to the **AI partner**: a separate agent that does not do the research and asks what a partner asks. So what? What is the strongest rival nobody tested? Symptom or cause? How is this number produced? Which way does cause run? Which number would flip the decision? Was the search fair? It returns must-fix items and a go or not-yet. The loop stops when nothing changed in the last round and the partner says go, or when the round budget runs out (3 by default, 5 for deep decks, and you can extend it). Between rounds you see a one-screen summary and can redirect. The workbook's **Iterations** sheet shows how the answer moved.
+**The loop.** Each round researches every open hypothesis, gives each a verdict (confirmed, revised, refuted or inconclusive) with its confidence, and hands the round to the **AI partner**: a separate agent that does not do the research and asks what a partner asks. So what? What is the strongest alternative nobody tested? Symptom or cause? How is this number produced? Which way does cause run? Which number would flip the decision? Was the search fair? It returns must-fix items and a go or not-yet. The loop stops when nothing changed in the last round and the partner says go, or when the round budget runs out (3 by default, 5 for deep decks, and you can extend it). Between rounds you see a one-screen summary and can redirect. The workbook's **Iterations** sheet shows how the answer moved.
 
 ---
 
@@ -201,7 +201,7 @@ It checks the searches, not only the sources, and it no longer commits to a stor
 Before any research, the skill asks for what no search can find, and says why:
 
 - **Your questions:** the primary question and the secondary questions under it, in your words (drafts offered).
-- **Your hypotheses:** what you already believe. They are tested beside rival explanations the skill adds, never as the only ones, and each one ends confirmed, revised or refuted.
+- **Your hypotheses:** what you already believe. They are tested beside alternative explanations the skill adds, never as the only ones, and each one ends confirmed, revised or refuted.
 - **Your data:** every system, export, account, document and person you have, and what else you could get your hands on.
 - **Your client's colours:** a deck for a client wears the client's brand colours, darkened only where they would not read.
 

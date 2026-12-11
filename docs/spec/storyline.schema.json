@@ -4096,7 +4096,7 @@
         },
         "hypotheses": {
           "type": "array",
-          "description": "Every hypothesis on the table at intake: the user's own and the rivals the skill adds. Each one is tested like any other and ends with a verdict (K-02).",
+          "description": "Every hypothesis on the table at intake: the user's own and the alternatives the skill adds. Each one is tested like any other and ends with a verdict (K-02).",
           "items": {
             "type": "object",
             "required": [
